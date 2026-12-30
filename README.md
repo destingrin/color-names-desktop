@@ -6,7 +6,7 @@
 
 <p align="center"><strong>English</strong> | <a href="README.ru.md">Русский</a></p>
 
-The offline desktop version of [Color Names](https://github.com/meodai/color-names): fly through a cloud of its hand-picked color catalog, with a page for every color, pixel art gallery, color picker and the full database on disk - in a native app, without a browser.
+It's an offline desktop version of [Color Names](https://github.com/meodai/color-names) project: fly through a 3D cloud of manually named color swatches with search by name, hex or color-picker. Every color has a page with description, neighbors, harmonies, definitions, references and pixel art icon.
 
 ## The project it comes from
 
