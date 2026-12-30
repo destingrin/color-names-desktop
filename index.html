@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="referrer" content="no-referrer" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/src/favicon.svg" />
+    <title>Color Names — {{colorCount}} colors, named by people</title>
+    <meta
+      name="description"
+      content="Wander through {{colorCount}} color names, each one chosen by a person: a space of color cards, each hanging where its color is. Free, MIT-licensed."
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Color Names" />
+    <meta
+      property="og:description"
+      content="{{colorCount}} colors, each named by a person: wander through them, hanging where their color is."
+    />
+    <meta property="og:url" content="https://names.color.pizza/" />
+    <meta property="og:site_name" content="Color Names" />
+    <meta property="og:image" content="https://names.color.pizza/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Color Names logo over a cube of {{colorCount}} named colors" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="wall-page">
+    <main class="wall is-opening" data-wall>
+      <a class="brand wall__brand" href="./" aria-label="Color Names"
+        ><svg class="brand__logo" viewBox="20 12 130 158" aria-hidden="true">
+          <path d="M30 170h80v-60a39.8 39.8 0 0 0-5.25-19.81A80 80 0 0 0 30 170z" fill="#709b8e" />
+          <path
+            class="brand__crest brand__crest--1"
+            d="M80.36 81.34L63 71.34c-.73-.42-1.42-.87-2.1-1.34H20a30 30 0 0 0 30 30h20a10.07 10.07 0 0 1 1.15.07 79.54 79.54 0 0 1 13.28-5.87 10 10 0 0 0-4.07-12.86z"
+            fill="#253c81"
+          />
+          <path
+            class="brand__crest brand__crest--2"
+            d="M70 70h-9.06c.68.47 1.37.92 2.1 1.34l17.32 10a10 10 0 0 1 4.07 12.86 79.64 79.64 0 0 1 20.32-4A40 40 0 0 0 70 70z"
+            fill="#78638d"
+          />
+          <path
+            class="brand__crest brand__crest--2"
+            d="M98.66 70.36L88.66 53c-.42-.73-.8-1.46-1.15-2.21L78 45.36l-26-15A30 30 0 0 0 60.94 70H70a39.86 39.86 0 0 1 28 11.41 10 10 0 0 0 .66-11.05z"
+            fill="#9f6c45"
+          />
+          <path
+            class="brand__crest brand__crest--3"
+            d="M120 70V50c0-.84 0-1.67.11-2.49L114.64 38l-15-26a30 30 0 0 0-12.13 38.83l7.85 4.53a39.86 39.86 0 0 1 18.51 23.86A10 10 0 0 0 120 70z"
+            fill="#6a436a"
+          />
+          <path
+            class="brand__crest brand__crest--3"
+            d="M114 100.2a40 40 0 0 0-18.64-44.84l-7.85-4.53c.35.74.73 1.48 1.15 2.21l10 17.32A10 10 0 0 1 98 81.41 40 40 0 0 1 108.74 100H110q2 0 4 .2z"
+            fill="#ee8899"
+          />
+          <path
+            class="brand__crest brand__crest--4"
+            d="M120.11 47.51l4.53 7.85a40 40 0 0 1-4.25 46 39.74 39.74 0 0 1 9 3.63A40 40 0 0 0 150 70V20a30 30 0 0 0-29.89 27.51z"
+            fill="#578073"
+          />
+          <path
+            class="brand__crest brand__crest--4"
+            d="M110 110a39.81 39.81 0 0 0 19.37-5 39.47 39.47 0 0 0-9-3.63 40 40 0 0 0 4.25-46l-4.53-7.85c-.07.82-.11 1.65-.11 2.49V70a10 10 0 0 1-6.13 9.22 40 40 0 0 1 .17 21s-2.51-.2-4.05-.2h-1.27A39.89 39.89 0 0 1 110 110z"
+            fill="#bcaa74"
+          />
+          <path
+            class="brand__beak brand__beak--top"
+            d="M129.37 105a39.81 39.81 0 0 1-19.37 5v20a10 10 0 0 0 10 10h30a40 40 0 0 0-20.63-35z"
+            fill="#436396"
+          />
+          <path
+            class="brand__beak brand__beak--bottom"
+            d="M120 140a10 10 0 0 1-10-10v40a30 30 0 0 0 30-30z"
+            fill="#253c81"
+          />
+          <circle cx="87.5" cy="127.5" r="7.5" fill="#000000" /></svg
+        ></a
+      >
+
+      <canvas class="wall__canvas" data-canvas aria-hidden="true"></canvas>
+      <div class="wall__labels" data-labels aria-hidden="true"></div>
+      <div class="wall__mark" data-mark hidden></div>
+      <div class="small wall__tip" data-tip hidden></div>
+
+      <header class="wall__bar">
+        <form class="wall__find" data-find role="search" autocomplete="off">
+          <label class="wall__picker" title="Pick a color">
+            <input type="color" data-picker value="#dd2233" aria-label="Pick a color and go to its closest name" />
+          </label>
+          <input
+            class="wall__search"
+            type="search"
+            data-search
+            placeholder=" "
+            aria-label="Find a color name or a hex code"
+            spellcheck="false"
+          />
+          <span class="wall__hint" data-hint aria-hidden="true">Find a name, or paste a hex</span>
+          <button type="button" class="wall__clear" data-clear aria-label="A random color" title="A random color">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <rect class="wall__face" x="2.5" y="2.5" width="15" height="15" rx="4" pathLength="1" />
+              <path class="wall__arm" d="M10 10L5.8 5.8" pathLength="1" />
+              <path class="wall__arm" d="M10 10L14.2 5.8" pathLength="1" />
+              <path class="wall__arm" d="M10 10L5.8 14.2" pathLength="1" />
+              <path class="wall__arm" d="M10 10L14.2 14.2" pathLength="1" />
+              <circle class="wall__pip wall__pip--middle" cx="10" cy="10" r="1.3" />
+              <circle class="wall__pip" cx="6.8" cy="6.8" r="1.3" />
+              <circle class="wall__pip" cx="13.2" cy="6.8" r="1.3" />
+              <circle class="wall__pip" cx="6.8" cy="13.2" r="1.3" />
+              <circle class="wall__pip" cx="13.2" cy="13.2" r="1.3" />
+            </svg>
+          </button>
+          <ul class="small wall__results" data-results hidden></ul>
+        </form>
+
+        <nav class="small wall__nav" aria-label="Color Names">
+          <!-- the palette: it puts the pinned colours away, flying in from above once there are
+               any; while they are away a big cross runs through it -->
+          <button
+            type="button"
+            class="wall__palette"
+            data-dock-toggle
+            aria-pressed="false"
+            aria-label="Hide the palette"
+            title="Hide the palette"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                <path
+                  d="M10 3.6C6.1 3.6 3.1 6.2 3.1 9.6c0 3.3 2.7 5.5 5.6 5.5.9 0 1.6-.6 1.6-1.4 0-.5-.2-.9-.5-1.2-.3-.3-.5-.6-.5-1 0-.7.6-1.2 1.3-1.2h1.7c2.1 0 3.8-1.5 3.8-3.4 0-2.2-2.7-3.9-6.1-3.9Z"
+                />
+                <circle cx="6.9" cy="7.3" r="0.95" fill="currentColor" stroke="none" />
+                <circle cx="9.7" cy="6.1" r="0.95" fill="currentColor" stroke="none" />
+                <circle cx="12.5" cy="7" r="0.95" fill="currentColor" stroke="none" />
+                <circle cx="7.1" cy="10.5" r="0.95" fill="currentColor" stroke="none" />
+              </g>
+              <path
+                class="wall__palette-strike"
+                d="M3 3l14 14M17 3L3 17"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+          <!-- the screen's pipette: the bar's right end, where the GitHub link used to be -->
+          <button
+            type="button"
+            class="wall__pipette"
+            data-eyedrop
+            aria-label="Pick a color from the screen"
+            title="Pick a color from the screen"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M17.66 5.41l.92.92-2.69 2.69-.92-.92 2.69-2.69M17.67 3c-.26 0-.51.1-.71.29l-3.12 3.12-1.93-1.91-1.41 1.41 1.42 1.42L3 16.25V21h4.75l8.92-8.92 1.42 1.42 1.41-1.41-1.92-1.92 3.12-3.12c.4-.4.4-1.03.01-1.42l-2.34-2.34c-.2-.19-.45-.29-.7-.29zM6.92 19L5 17.08l8.06-8.06 1.92 1.92L6.92 19z"
+              />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="wall__online"
+            data-online-toggle
+            aria-pressed="false"
+            aria-label="Turn the online mode on"
+            title="Turn the online mode on"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="10" cy="10" r="7.2" />
+                <ellipse cx="10" cy="10" rx="3.2" ry="7.2" />
+                <path d="M3 10h14M4.6 6.4h10.8M4.6 13.6h10.8" />
+              </g>
+            </svg>
+          </button>
+          <button type="button" class="wall__help" data-intro-open aria-label="Settings" title="Settings" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+                />
+              </g>
+            </svg>
+          </button>
+        </nav>
+        <button type="button" class="wall__burger" data-menu aria-expanded="false" aria-label="Menu">
+          <span></span><span></span>
+        </button>
+      </header>
+
+      <div class="wall__corner">
+        <p class="small wall__status" data-status aria-live="polite">Loading the names…</p>
+      </div>
+
+      <!-- the settings page: a frosted sheet over the space, opened by the bar's ? and closed
+           by its cross, the one control it shares with the rest of the app -->
+      <section class="settings" data-settings aria-label="Settings" hidden>
+        <button type="button" class="settings__x" data-settings-x aria-label="Close the settings">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M6 6l8 8M14 6l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+        <ul class="settings__list">
+          <li class="settings__row">
+            <span class="settings__name">Always online</span>
+            <button
+              type="button"
+              class="settings__switch"
+              role="switch"
+              aria-checked="false"
+              data-setting="online"
+              aria-label="Always online"
+            ></button>
+          </li>
+          <li class="settings__row">
+            <span class="settings__name">Hide search bar</span>
+            <button
+              type="button"
+              class="settings__switch"
+              role="switch"
+              aria-checked="false"
+              data-setting="search"
+              aria-label="Hide search bar"
+            ></button>
+          </li>
+          <li class="settings__row">
+            <span class="settings__name">Hide colorspace bar</span>
+            <button
+              type="button"
+              class="settings__switch"
+              role="switch"
+              aria-checked="false"
+              data-setting="colorspace"
+              aria-label="Hide colorspace bar"
+            ></button>
+          </li>
+          <li class="settings__row">
+            <span class="settings__name">Hide palette</span>
+            <button
+              type="button"
+              class="settings__switch"
+              role="switch"
+              aria-checked="false"
+              data-setting="palette"
+              aria-label="Hide palette"
+            ></button>
+          </li>
+          <li class="settings__row">
+            <span class="settings__name">Hide color picker</span>
+            <button
+              type="button"
+              class="settings__switch"
+              role="switch"
+              aria-checked="false"
+              data-setting="pipette"
+              aria-label="Hide color picker"
+            ></button>
+          </li>
+          <li class="settings__row">
+            <span class="settings__name">Save loaded pages info</span>
+            <button
+              type="button"
+              class="settings__switch"
+              role="switch"
+              aria-checked="false"
+              data-setting="save-pages"
+              aria-label="Save loaded pages info"
+            ></button>
+          </li>
+          <li class="settings__row">
+            <span class="settings__name">Keep preferences</span>
+            <button
+              type="button"
+              class="settings__switch"
+              role="switch"
+              aria-checked="false"
+              data-setting="keep"
+              aria-label="Keep preferences"
+            ></button>
+          </li>
+          <li class="settings__row settings__row--stack" data-row="cache" hidden>
+            <div class="settings__line">
+              <span class="settings__name">Cache</span>
+              <span class="settings__value" data-value="cache"></span>
+              <button type="button" class="settings__do" data-cache-clear>Clear</button>
+            </div>
+            <button type="button" class="settings__where" data-cache-open title="Open the folder">
+              <span data-cache-path></span>
+            </button>
+          </li>
+          <li class="settings__row settings__row--stack">
+            <div class="settings__line">
+              <span class="settings__name">Card foil</span>
+              <div class="settings__pick">
+                <button
+                  type="button"
+                  class="settings__select"
+                  data-shine-open
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-label="The foil a left click puts on a card"
+                >
+                  <span data-shine-name>Gold</span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path
+                      d="M5 8l5 5 5-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <div class="small settings__menu" role="menu" aria-label="Card foil" data-shine-menu hidden></div>
+              </div>
+            </div>
+            <div class="settings__sample" data-sample>
+              <div
+                class="swatchcard swatchcard--visible swatchcard--reset"
+                data-sample-card
+                style="--c-color: #1c39bb; --c-shade0: #142a8a; --c-shade1: #182f9f"
+              >
+                <div class="swatchcard__upper">
+                  <i class="swatchcard__swatch" aria-hidden="true">
+                    <i class="swatchcard__shade"></i><i class="swatchcard__shade"></i
+                    ><i class="swatchcard__shade"></i>
+                  </i>
+                </div>
+                <div class="swatchcard__label">
+                  <div class="swatchcard__info">
+                    <span class="swatchcard__row1"
+                      ><i class="hex-label">HEX</i><span class="hex-value">1c39bb</span></span
+                    >
+                    <span class="swatchcard__row2">Persian Blue</span>
+                  </div>
+                </div>
+              </div>
+              <p class="settings__hint">Click the card to put the foil on and off.</p>
+            </div>
+          </li>
+          <li class="settings__row settings__row--stack" data-row="download" hidden>
+            <div class="settings__line">
+              <span class="settings__name">Full database download</span>
+              <span class="settings__value" data-value="download"></span>
+              <button type="button" class="settings__do settings__do--quiet" data-download-clear>Clear</button>
+              <button type="button" class="settings__do" data-download-start>Download</button>
+            </div>
+            <div class="settings__where-line">
+              <button type="button" class="settings__where" data-download-open title="Open the folder">
+                <span data-download-path></span>
+              </button>
+              <button type="button" class="settings__do settings__do--quiet" data-download-choose>Choose</button>
+            </div>
+            <p class="settings__note" data-download-note></p>
+          </li>
+          <li class="settings__row settings__row--read" data-row="version" hidden>
+            <span class="settings__name">Version</span>
+            <span class="settings__value" data-value="version"></span>
+          </li>
+          <li class="settings__about">
+            <p class="settings__about-title"><span data-count>{{colorCount}}</span> colors, named by people.</p>
+            <p>
+              Color Names is an open, community-grown collection of unique, human-authored color names. Free to use
+              under the MIT license.
+            </p>
+            <p class="settings__about-src">
+              <a href="https://github.com/meodai/color-names">src</a>
+              <span aria-hidden="true">&nbsp;/&nbsp;</span>
+              <a href="https://names.color.pizza/">web</a>
+              <span aria-hidden="true">&nbsp;/&nbsp;</span>
+              <a href="https://github.com/destingrin/color-names-desktop">desktop</a>
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <div class="wall__dock">
+        <div class="wall__tabs">
+          <div class="small wall__models" role="group" aria-label="Color model" data-models></div>
+        </div>
+        <div class="wall__pick-list">
+          <button
+            type="button"
+            data-lists
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Choose a list of names"
+            title="Lists"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <g fill="currentColor">
+                <circle cx="4.5" cy="5.5" r="1.5" />
+                <circle cx="4.5" cy="10" r="1.5" />
+                <circle cx="4.5" cy="14.5" r="1.5" />
+              </g>
+              <path
+                d="M8.5 5.5H16M8.5 10H16M8.5 14.5H16"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+          <div class="small wall__lists" role="menu" aria-label="Lists of names" data-list-menu hidden>
+            <div class="wall__list" role="none">
+              <button type="button" role="menuitemradio" data-list="default" aria-checked="true">
+                <span>Full</span><small>every name</small>
+              </button>
+              <a
+                class="wall__list-file"
+                href="./colornames.json"
+                target="_blank"
+                rel="noopener"
+                aria-label="The Full list as a JSON file"
+                title="colornames.json"
+                ><svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path
+                    d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3M11 4h5v5M16 4l-7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg
+              ></a>
+            </div>
+            <div class="wall__list" role="none">
+              <button type="button" role="menuitemradio" data-list="bestOf" aria-checked="false">
+                <span>Best of</span><small>hand-picked</small>
+              </button>
+              <a
+                class="wall__list-file"
+                href="./best-of.json"
+                target="_blank"
+                rel="noopener"
+                aria-label="The Best of list as a JSON file"
+                title="colornames.bestof.json"
+                ><svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path
+                    d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3M11 4h5v5M16 4l-7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg
+              ></a>
+            </div>
+            <div class="wall__list" role="none">
+              <button type="button" role="menuitemradio" data-list="short" aria-checked="false">
+                <span>Short</span><small>a word or two</small>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wall__zoom">
+        <div class="wall__modes" data-modes>
+          <div class="wall__mode-list" role="radiogroup" aria-label="How the space shows its names" data-mode-list>
+            <i class="wall__mode-thumb" aria-hidden="true"></i>
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-mode="colors"
+              data-name="Swatches"
+              aria-label="Colors"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                  <rect x="4.5" y="3" width="11" height="14" rx="1" />
+                  <path d="M4.5 12.5h11" />
+                </g>
+              </svg>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-mode="cells"
+              data-name="Voronoi"
+              aria-label="Each name’s part of the space"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <circle cx="10" cy="10" r="7" />
+                  <path d="M10 3v7l6.58 2.39M10 10H3" />
+                </g>
+              </svg>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-mode="pixel"
+              data-name="Pixelart"
+              aria-label="Pixel art"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                  <path d="M3 5.33h14V10h-4.67v4.67H7.67V10H3z" />
+                  <path d="M7.67 5.33V10M12.33 5.33V10M7.67 10h4.66" />
+                </g>
+              </svg>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked="true"
+              data-mode="plain"
+              data-name="Quad"
+              aria-label="Quad"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <rect
+                  x="4"
+                  y="4"
+                  width="12"
+                  height="12"
+                  rx="1"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+              </svg>
+            </button>
+            <span class="wall__mode-name" aria-hidden="true"></span>
+          </div>
+          <span class="small wall__mode-hint" data-mode-hint hidden>View</span>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Keep preferences: on, the view and the colorspace the last visit was left in go into
+      // the address before the wall's modules read it (they are deferred), the pixel mode's
+      // among them; a link that brings its own ?view= or ?model= keeps it
+      try {
+        if (localStorage.getItem("cn-keep") === "1") {
+          const url = new URL(location.href);
+          const view = localStorage.getItem("cn-view");
+          if (view && view !== "plain" && !url.searchParams.has("view")) url.searchParams.set("view", view);
+          const model = localStorage.getItem("cn-model");
+          if (["rgb", "oklab", "oklch", "hsl"].includes(model) && !url.searchParams.has("model"))
+            url.searchParams.set("model", model);
+          if (url.href !== location.href) history.replaceState(history.state, "", url);
+        }
+      } catch {}
+    </script>
+    <script type="module">
+      import { initWall } from "/src/wall.js";
+      initWall(document.querySelector("[data-wall]"));
+    </script>
+  </body>
+</html>

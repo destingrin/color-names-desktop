@@ -1,0 +1,36 @@
+{
+  "name": "color-names-microsite",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Marketing microsite for the color-name-list project (color.pizza)",
+  "license": "MIT",
+  "scripts": {
+    "added": "node scripts/added.mjs",
+    "predev": "node scripts/added.mjs && node scripts/best-of.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/added.mjs && node scripts/best-of.mjs",
+    "build": "vite build",
+    "build:offline": "node scripts/added.mjs && node scripts/best-of.mjs && vite build",
+    "preview": "vite preview",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "tauri": "tauri",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "prettier": "3.6.2",
+    "vite": "^8.1.1"
+  },
+  "dependencies": {
+    "bad-words": "^4.1.5",
+    "color-description": "^0.23.0",
+    "culori": "^4.0.2",
+    "dittotones": "0.13.0",
+    "fuse.js": "^7.5.0",
+    "pro-color-harmonies": "0.11.0",
+    "three": "^0.185.0"
+  }
+}

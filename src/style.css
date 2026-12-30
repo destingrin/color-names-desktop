@@ -1,0 +1,7879 @@
+/* Inter 4.1 with cv01 cv03 cv04 cv09 cv10 and zero frozen in, so a canvas draws them too,
+   which won't take font-feature-settings; scripts/fonts has the same, for the build */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2190-21FF, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Inter's digits all one width, the alternates above with them: the font above can't have both,
+   a character being one shape there (frozen), so the digits only, in front of it where they line up */
+@font-face {
+  font-family: "Inter Tnum";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter-tnum.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+}
+
+/* Iosevka, for small text (--font-mono): the one weight */
+@font-face {
+  font-family: "Iosevka";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/iosevka-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Iosevka";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/iosevka-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0rem;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0rem;
+}
+
+:root {
+  --ink: #000;
+  --paper: #fff;
+
+  --fg: var(--ink);
+  --bg: var(--paper);
+
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+  --font-tnum: "Inter Tnum", var(--font);
+
+  --text-xs: clamp(0.72rem, 0.68rem + 0.2vw, 0.82rem);
+  --text-base: clamp(1rem, 0.94rem + 0.3vw, 1.18rem);
+  --text-lg: clamp(1.4rem, 1.1rem + 1.4vw, 2.1rem);
+  --inset: 0;
+  --text-xl: clamp(2.2rem, 1.4rem + 3.6vw, 4rem);
+  --text-2xl: clamp(3rem, 1.4rem + 7.2vw, 7rem);
+
+  --weight-body: 400;
+  --weight-label: 600;
+  --weight-display: 850;
+
+  --space-2xs: 0.5rem;
+  --space-xs: 0.875rem;
+  --space-s: 1.5rem;
+  --space-m: 2.5rem;
+  --space-l: 5rem;
+  --space-xl: 9rem;
+
+  --line: 2px;
+  --gutter: clamp(1.5rem, 6vw, 7rem);
+  /* where the brand's pill sits, and its parrot's width: the C of its name lines up with the
+     color page's text */
+  --brand-x: var(--space-s);
+  /* the parrot's width: 1.45rem tall, at its drawing's proportions */
+  --brand-logo-w: calc(1.45rem * 130 / 158);
+  /* the pill's room before the parrot, and between the parrot and the name */
+  --brand-pad: 0.6rem;
+  --brand-gap: 0.6rem;
+  /* the C of its name, this far in; to a whole pixel, so the grid's lines and the rail's ticks
+     on them fall on the same one */
+  --brand-c: round(calc(var(--brand-x) + var(--brand-pad) + var(--brand-logo-w) + var(--brand-gap)), 1px);
+  --bar-h: 3.2rem;
+  /* a pill (the tabs, the search): what's inside it this far from its edge, a tab's own room
+     around its text, so the pill is this tall */
+  --pill-inset: 0.25rem;
+  --tab-pad: 0.45rem;
+  --tab-pad-x: 0.9rem;
+  --pill-h: calc(2 * (var(--pill-inset) + var(--tab-pad)) + var(--text-xs) * 1.5);
+  /* between the pills and buttons that go together (the tabs, the list button, its menu) */
+  --dock-gap: 0.4rem;
+  /* where a pill in the top bar starts, centered in it */
+  --pill-top: calc(var(--space-xs) + (var(--bar-h) - var(--pill-h)) / 2);
+  --measure: 38ch;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-weight: var(--weight-body);
+  font-size: var(--text-base);
+  line-height: var(--leading, 1.5);
+  letter-spacing: var(--tracking, normal);
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* one weight, three sizes and a title's, small text in mono and as written */
+:root {
+  --font-mono: "Iosevka", ui-monospace, monospace;
+  --font-small: var(--font-mono);
+  --label-case: none;
+  --text-xs: clamp(0.72rem, 0.7rem + 0.1vw, 0.75rem);
+  --text-base: clamp(1rem, 0.9rem + 0.4vw, 1.125rem);
+  --text-lg: var(--text-base);
+  --text-xl: clamp(3.5rem, 1.6rem + 6.4vw, 6.75rem);
+  --text-2xl: clamp(4rem, 1rem + 11vw, 10rem);
+  --weight-body: 500;
+  --weight-label: 500;
+  --weight-display: 500;
+  --leading: 1.42;
+  --tracking: -0.005em;
+}
+
+/* no rounded corners, the browser's own on its controls neither */
+:is(button, input, select, textarea) {
+  border-radius: 0;
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: from-font;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: var(--line) solid var(--fg);
+  outline-offset: 4px;
+}
+
+.slide {
+  --bg: var(--paper);
+  --fg: var(--ink);
+  color: var(--fg);
+  background: var(--bg);
+  min-height: 100svh;
+  padding: var(--space-xl) var(--gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-m);
+}
+
+/* display: flex above would otherwise show a hidden slide */
+.slide[hidden] {
+  display: none;
+}
+
+.slide--invert {
+  --bg: var(--ink);
+  --fg: var(--paper);
+}
+
+.slide--dense {
+  gap: var(--space-s);
+}
+
+/* the type, four styles: a title (and a smaller one), a lead, small text, and a label: small,
+   bold, in capitals */
+.title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-display);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.title--sub {
+  font-size: var(--text-xl);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-body);
+  line-height: var(--leading, 1.25);
+  letter-spacing: var(--tracking, -0.01em);
+  text-wrap: balance;
+}
+
+.small,
+.label {
+  margin: 0;
+  font-family: var(--font-small, inherit);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.label {
+  font-weight: var(--weight-label);
+  text-transform: var(--label-case, uppercase);
+}
+
+.inset {
+  margin-inline-start: var(--inset);
+}
+
+.prose {
+  max-width: var(--measure);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.prose + .prose {
+  margin-top: var(--space-s);
+}
+
+/* a page that isn't there: #404404 in the middle of a slowly turning spiral of names */
+.not-found {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+/* the whole drawing turns, as one picture on the GPU: drawn once, not every frame */
+.not-found__wheel {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: max(100vw, 150vmin, 40rem);
+  translate: -50% -50%;
+  will-change: rotate;
+  animation: not-found-spin 150s linear infinite;
+  font-family: Inter, sans-serif;
+  font-weight: 600;
+}
+
+/* the names come in from the middle outwards, one every 50ms */
+.not-found__wheel a,
+.not-found__wheel textPath > tspan {
+  opacity: 0;
+  transition: opacity 0.5s ease calc(var(--k) * 50ms);
+}
+
+.not-found__wheel.is-in a,
+.not-found__wheel.is-in textPath > tspan {
+  opacity: 1;
+}
+
+.not-found__wheel a {
+  text-decoration: none;
+}
+
+.not-found__wheel a:hover tspan {
+  text-decoration: underline;
+}
+
+@keyframes not-found-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found__wheel {
+    animation: none;
+  }
+
+  .not-found__wheel a,
+  .not-found__wheel textPath > tspan {
+    transition: none;
+  }
+}
+
+.not-found__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+  pointer-events: none;
+}
+
+.not-found__content a {
+  pointer-events: auto;
+}
+
+.not-found__hex {
+  font-family: var(--font-tnum);
+  font-variant-numeric: tabular-nums;
+}
+
+.not-found__lead {
+  margin: 0;
+  max-width: 16em;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  text-transform: uppercase;
+}
+
+.not-found__more {
+  margin: var(--space-xs) 0 0;
+}
+
+.legal__content {
+  inline-size: min(100%, 40rem);
+  margin-block: var(--space-l);
+}
+
+.legal__content .hero__title {
+  margin-block-end: var(--space-m);
+}
+
+.legal__content .label {
+  margin-block: var(--space-m) var(--space-2xs);
+}
+
+.hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-s);
+}
+
+.hero__stats a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.hero__stats a:hover,
+.hero__stats a:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
+/* on a color's page the hex, then when it was added and who adopted it, one under the other */
+.hero__stats[data-stats] {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  justify-items: start;
+}
+
+.hero__stats[data-stats] .hero__adopted {
+  grid-column: 2;
+}
+
+/* the button starts the line, a little apart */
+.hero__stats[data-stats] .hero__adopted:has(.adopt-cta) {
+  grid-column: 1 / -1;
+}
+
+.hero__stats a.adopt-cta {
+  margin-block-start: var(--space-m);
+}
+
+.hero__adopted:empty {
+  display: none;
+}
+
+/* the heart in the color itself, outlined in the button's ink; over the button it swells out
+   past its right end, a little differently each time (adopter.js) */
+.hero__heart {
+  inline-size: 1.4em;
+  block-size: 1.27em;
+  margin-block: -0.5em;
+  overflow: visible;
+  fill: var(--page-color, var(--bg));
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  transition:
+    scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1),
+    translate 0.45s cubic-bezier(0.3, 1.6, 0.5, 1),
+    rotate 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* and round that, a thin line in the button's own color, for where it swells past it */
+.hero__heart-edge {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3.4;
+}
+
+.adopt-cta:hover .hero__heart,
+.adopt-cta:focus-visible .hero__heart,
+.footer__adopt a:hover .hero__heart,
+.footer__adopt a:focus-visible .hero__heart,
+.adopt__cta:not([aria-disabled="true"]):hover .hero__heart,
+.adopt__cta:not([aria-disabled="true"]):focus-visible .hero__heart {
+  scale: var(--heart-scale, 2);
+  translate: var(--heart-x, 0.7em) var(--heart-y, -0.1em);
+  rotate: var(--heart-turn, 10deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__heart {
+    transition: none;
+  }
+}
+
+.hero__adopter,
+.hero__patron {
+  text-transform: none;
+}
+
+.adopt__tiers {
+  display: grid;
+  gap: var(--space-m);
+  padding: 0;
+  list-style: none;
+}
+
+.adopt__tiers[hidden] {
+  display: none;
+}
+
+.adopt__tiers li {
+  display: grid;
+  gap: 0.4em;
+}
+
+/* a strip of foil: a rainbow sheen that drifts by exactly one of its (seamless) tiles,
+   with fine diagonal lines over it */
+.adopt__holo {
+  display: inline-block;
+  padding: 0.05em 0.6em 0.1em;
+  color: var(--ink);
+  font-style: normal;
+  font-weight: 600;
+  background:
+    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.35) 0 2px, transparent 2px 5px),
+    linear-gradient(90deg, #ff9ad5, #ffd6a1, #fdff9e, #a6ffd8, #a6e3ff, #c3a6ff, #ff9ad5);
+  background-size:
+    auto,
+    12em 100%;
+  background-repeat: repeat, repeat-x;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+  animation: holo-drift 5s linear infinite;
+}
+
+@keyframes holo-drift {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      0 0,
+      12em 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adopt__holo {
+    animation: none;
+  }
+}
+
+.adopt__act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-s);
+}
+
+.adopt__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.85rem 1.6rem;
+  color: var(--ink);
+  background: var(--paper);
+  font-weight: var(--weight-label);
+  text-decoration: none;
+}
+
+.adopt__pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* over the wheel and the name it lands on, a line of its own */
+.adopt__pick-label {
+  flex-basis: 100%;
+}
+
+/* the wheel and the name it lands on, one pill that opens the wheel, as the search bar */
+.adopt__pick-label {
+  cursor: pointer;
+}
+
+.adopt__named {
+  white-space: nowrap;
+}
+
+/* a taken color's free neighbors, each a dot and its name to adopt instead */
+.adopt__others {
+  max-inline-size: 40rem;
+  line-height: 1.8;
+}
+
+.adopt__others[hidden] {
+  display: none;
+}
+
+.adopt__others a {
+  color: inherit;
+}
+
+.adopt__named::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.7em;
+  block-size: 0.7em;
+  margin-inline-end: 0.3em;
+  vertical-align: -0.05em;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+
+.adopt__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0.35rem 1.2rem 0.35rem 0.35rem;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: var(--text-base);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+/* one ring when it's reached by keyboard, around the pill only */
+.adopt__pill input:focus-visible {
+  outline: none;
+}
+
+.adopt__pill:has(input:focus-visible) {
+  outline: var(--line) solid var(--paper);
+  outline-offset: 3px;
+}
+
+/* in the pill the wheel needs no rings of its own */
+.adopt__pill .adopt__wheel.wall__picker {
+  box-shadow: none;
+  outline: none;
+}
+
+/* beside the pill, the search's dice: another color nobody has adopted */
+.adopt__dice {
+  display: grid;
+  place-items: center;
+  inline-size: 3.1rem;
+  block-size: 3.1rem;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.adopt__dice svg {
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+  overflow: visible;
+}
+
+.adopt__dice:hover,
+.adopt__dice:focus-visible {
+  outline: none;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.adopt__dice.is-rolling svg {
+  animation: dice-roll 0.6s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adopt__dice.is-rolling svg {
+    animation: none;
+  }
+}
+
+.adopt__pick[hidden] {
+  display: none;
+}
+
+/* the search bar's wheel, here in the flow and a little larger */
+.adopt__wheel.wall__picker {
+  position: relative;
+  inset: auto;
+  translate: none;
+  flex: none;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    0 0 0 2px var(--picked, transparent);
+}
+
+.adopt__who {
+  display: grid;
+  gap: var(--space-2xs);
+  max-inline-size: 28rem;
+}
+
+.adopt__who[hidden] {
+  display: none;
+}
+
+.adopt__who-row {
+  display: flex;
+  gap: var(--space-2xs);
+}
+
+.adopt__who select,
+.adopt__who input {
+  min-inline-size: 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid currentColor;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+
+.adopt__who select {
+  flex: none;
+  appearance: none;
+  padding-inline-end: 2.6rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.35rem) 55%,
+    calc(100% - 1rem) 55%;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+}
+
+/* in from the edge as far as the fields' own text and icons */
+.adopt__who .adopt__note {
+  padding-inline: calc(1rem + 1px);
+}
+
+.adopt__who .adopt__note:empty {
+  display: none;
+}
+
+.adopt__who select option {
+  color: var(--ink);
+}
+
+/* each way to be shown with its mark, where the select can hold more than text; elsewhere
+   the options are their words alone */
+.adopt__on-icon {
+  flex: none;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  fill: currentColor;
+}
+
+.adopt__on-icon .is-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+@supports (appearance: base-select) {
+  .adopt__who select,
+  .adopt__who ::picker(select) {
+    appearance: base-select;
+  }
+
+  .adopt__who select {
+    padding-inline-end: 1rem;
+    background-image: none;
+  }
+
+  .adopt__who selectedcontent,
+  .adopt__who select option {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+  }
+
+  .adopt__who ::picker(select) {
+    margin-block: var(--space-2xs);
+    padding: 0.4rem;
+    border-radius: 0;
+    border: 1px solid currentColor;
+    color: var(--fg);
+    background: var(--bg);
+  }
+
+  .adopt__who select option {
+    padding: 0.55rem 0.8rem;
+    color: inherit;
+  }
+
+  .adopt__who select option:hover,
+  .adopt__who select option:focus-visible {
+    outline: none;
+    color: var(--bg);
+    background: var(--fg);
+  }
+
+  .adopt__who select option:checked {
+    font-weight: var(--weight-label);
+  }
+
+  .adopt__who select option::checkmark {
+    display: none;
+  }
+}
+
+.adopt__by {
+  position: relative;
+  display: flex;
+  flex: 1;
+}
+
+.adopt__by[hidden] {
+  display: none;
+}
+
+.adopt__by input {
+  flex: 1;
+}
+
+/* who was found, in the field: only on a phone, where the card is out of sight */
+.adopt__by .card-badge {
+  display: none;
+}
+
+/* on a phone: where you're known on one line, the name on the next, each the full width */
+@media (max-width: 40rem) {
+  .adopt__who-row {
+    flex-direction: column;
+  }
+
+  .adopt__by:has(.card-badge) input {
+    padding-inline-end: 3.2rem;
+  }
+
+  .adopt__by .card-badge {
+    inset: 50% 0.4rem auto auto;
+    display: grid;
+    inline-size: 2.2rem;
+    block-size: 2.2rem;
+    translate: 0 -50%;
+    box-shadow: none;
+    font-size: var(--text-xs);
+    animation: none;
+  }
+
+  .adopt__by .card-badge--founding {
+    --ring: 2px;
+    box-shadow: 0 0 0 var(--ring) #000;
+  }
+}
+
+/* wider, one field split in two: the select's end and the input's start meet in a single line */
+@media (min-width: 40.01rem) {
+  .adopt__who-row {
+    gap: 0;
+  }
+
+  .adopt__who-row:has(.adopt__by:not([hidden])) select {
+    border-inline-end: 0;
+  }
+}
+
+.adopt__cta[aria-disabled="true"] {
+  opacity: 0.5;
+}
+
+.adopt__share-card {
+  display: block;
+  inline-size: min(100%, 26rem);
+  block-size: auto;
+  box-shadow: 0 0.8rem 2rem rgb(0 0 0 / 0.5);
+}
+
+.adopt__share-card[hidden] {
+  display: none;
+}
+
+.adopt__share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.adopt__act[hidden],
+.hero__stats[hidden],
+.adopt__share[hidden] {
+  display: none;
+}
+
+.adopt__share a,
+.adopt__share button {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid currentColor;
+  color: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.adopt__share button {
+  font-family: inherit;
+  letter-spacing: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.adopt__share a:hover,
+.adopt__share a:focus-visible,
+.adopt__share button:hover,
+.adopt__share button:focus-visible {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.adopt__founding b {
+  background: linear-gradient(160deg, #fff1b0, #f2c230 55%, #c8901a);
+  background-clip: text;
+  color: transparent;
+}
+
+.adopt__founding[hidden] {
+  display: none;
+}
+
+/* the closing white section: what else a patron keeps going */
+.adopt-more {
+  min-height: auto;
+  padding-block: var(--space-l);
+}
+
+.adopt-more__about a {
+  color: inherit;
+}
+
+/* David's other projects: tiles on the columns, a line over each, the whole of one a link */
+.adopt-projects {
+  display: grid;
+  grid-template-columns: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adopt-projects li {
+  grid-column: span 4;
+  border-block-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.adopt-projects a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2xs) var(--space-s);
+  align-content: start;
+  block-size: 100%;
+  padding-block: var(--space-xs) var(--space-s);
+  color: inherit;
+  text-decoration: none;
+}
+
+.adopt-projects a:is(:hover, :focus-visible) .adopt-projects__name {
+  text-decoration: underline;
+}
+
+.adopt-projects small {
+  font-variant-numeric: tabular-nums;
+}
+
+.adopt-projects__about {
+  grid-column: 1 / -1;
+  opacity: 0.75;
+}
+
+@media (min-width: 75.01rem) {
+  .adopt-projects li {
+    grid-column: span 3;
+  }
+}
+
+.adopt .color-hero__card {
+  transition: opacity 0.3s ease;
+}
+
+.adopt .color-hero__card.is-away {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the sections after the adopt page's hero go over its card, which stays put (fixed): it goes
+   under the first of them as the page scrolls */
+.color-hero.adopt ~ .slide {
+  position: relative;
+  z-index: 3;
+}
+
+.adopt__legal {
+  opacity: 0.75;
+}
+
+.adopt__note {
+  opacity: 0.75;
+}
+
+/* the supporters' intro and their costs as tall as what's in them, not a screen */
+.slide:is(.supporters, .costs) {
+  min-height: auto;
+}
+
+/* the supporters' title alone, a step of room under it */
+.color-page--detail .slide.supporters {
+  padding-block-end: var(--space-l);
+}
+
+.supporters__content {
+  inline-size: min(100%, 48rem);
+}
+
+/* the running costs, on paper below the patrons */
+.costs__lead,
+.costs__list,
+.costs__bar {
+  max-inline-size: 36rem;
+}
+
+.costs__lead p {
+  margin: 0;
+}
+
+.costs__lead p + p {
+  margin-block-start: 0.75em;
+}
+
+/* as the patrons' table: a row each, a line under it, the amount in the small type */
+.costs__list {
+  display: grid;
+  margin: 0;
+  border-block-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.costs__list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-s);
+  padding-block: var(--space-xs);
+  border-block-end: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+/* an empty "per year" (a sum, a one-off) takes no room: every value ends on the same edge */
+.costs__list dd :empty {
+  display: none;
+}
+
+.costs__list dd {
+  display: flex;
+  gap: 0.5em;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* the year's sum: a full line over it, the rows above it adding up to it */
+.costs__list > .costs__sum {
+  border-block-start: 1px solid currentColor;
+}
+
+.costs__bar[hidden] {
+  display: none;
+}
+
+/* a line for each year covered, ten of them */
+.costs__years {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 0 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* the line, with a strip of room above and below to reach it by */
+.costs__years li {
+  position: relative;
+  flex: 1;
+  block-size: 1.1rem;
+  margin-block: -0.6rem -0.3rem;
+}
+
+/* hovered, the line grows upwards, round its year */
+.costs__years li::before {
+  content: attr(data-year);
+  position: absolute;
+  inset: auto 0 0.3rem;
+  display: grid;
+  place-items: center;
+  block-size: 0.2rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--fg) 15%, transparent);
+  color: transparent;
+  font-size: var(--text-xs);
+  line-height: 1;
+  transition:
+    block-size 0.2s,
+    color 0.2s;
+}
+
+.costs__years li.is-full::before {
+  background: #f2c230;
+}
+
+.costs__years li:hover::before {
+  block-size: 1.4rem;
+  color: var(--fg);
+}
+
+/* dark on the gold, on the dark slide too */
+.costs__years li.is-full:hover::before {
+  color: var(--ink);
+}
+
+/* and over a covered one, that it was; the later ones held to the right, not past the bar */
+.costs__years li.is-full::after {
+  content: attr(data-year) " fully funded";
+  position: absolute;
+  inset-block-end: 2.1rem;
+  inset-inline-start: 0;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.costs__years li.is-full:nth-child(n + 6)::after {
+  inset-inline: auto 0;
+}
+
+.costs__years li.is-full:hover::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .costs__years li::before,
+  .costs__years li::after {
+    transition: none;
+  }
+}
+
+.costs__track {
+  block-size: 0.6rem;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+  overflow: hidden;
+}
+
+.costs__fill {
+  display: block;
+  block-size: 100%;
+  inline-size: calc(var(--k, 0) * 100%);
+  background: linear-gradient(90deg, #fff1b0, #f2c230 55%, #c8901a);
+}
+
+.adopt__costs {
+  max-inline-size: 36rem;
+}
+
+.costs__note a {
+  color: inherit;
+}
+
+.costs__note {
+  margin: var(--space-2xs) 0 0;
+  opacity: 0.75;
+}
+
+/* the patrons as a table on the right, the one pointed at on the left, as it scrolls (sticky):
+   their face, name and colors; a row's columns the page's (subgrids) */
+.supporters-board {
+  align-content: start;
+}
+
+.supporters-board__now {
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: var(--space-s);
+  align-content: start;
+}
+
+/* what's drawn for them laid out in the panel's columns as if it were the panel's own */
+.supporters-board__who {
+  display: contents;
+}
+
+:is(.supporters-board__now, .supporters-board__who) > * {
+  grid-column: 1 / -1;
+}
+
+/* the face three columns wide, on the lines */
+.supporters-board__who > .supporters-board__face {
+  grid-column: 1 / span 3;
+}
+
+/* their number only from the fourth on: the first three have theirs on their card */
+.supporters-board__now.is-top .supporters-board__rank {
+  opacity: 0;
+}
+
+/* their number: one line of it shown, each digit a strip of 0 to 9 slid to its own */
+.supporters-board__rank {
+  display: flex;
+  block-size: 1em;
+  font-size: calc(var(--text-2xl) / 2);
+  overflow: hidden;
+  line-height: 1;
+  font-family: var(--font-tnum);
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.3s ease;
+}
+
+.supporters-board__digit {
+  display: block;
+  translate: 0 calc(var(--d, 0) * -1em);
+  transition: translate 0.6s cubic-bezier(0.2, 0.7, 0, 1);
+}
+
+.supporters-board__digit i {
+  display: block;
+  block-size: 1em;
+  font-style: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .supporters-board__digit {
+    transition: none;
+  }
+}
+
+.supporters-board__face {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: var(--text-xl);
+}
+
+.supporters-board__face img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* a handle can be long: it breaks rather than run over the table */
+.supporters-board__name {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.supporters-board__colors {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* a color they adopted, its square and its name one link */
+.supporters-board__colors a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: inherit;
+  text-decoration: none;
+}
+
+.supporters-board__colors a:is(:hover, :focus-visible) span {
+  text-decoration: underline;
+}
+
+/* over it all, who they are, and what they came to: the counts as big figures in the first
+   three's columns, what each counts under it */
+.supporters-board__counts {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  row-gap: var(--space-s);
+  margin: 0;
+}
+
+.supporters-board__counts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: start;
+  gap: var(--space-2xs);
+  grid-column: 1 / -1;
+}
+
+.supporters-board__counts dd {
+  margin: 0;
+}
+
+/* as big as the first three's numbers, so the dollars fit their columns too */
+.supporters-board__figure {
+  font-family: var(--font-tnum);
+  font-size: calc(var(--text-2xl) / 2);
+  font-variant-numeric: tabular-nums;
+}
+
+.supporters-board__intro,
+.supporters-board__counts {
+  margin-block-end: var(--space-xl);
+}
+
+/* who they are, and the way to join them under it: the button black on the white */
+.supporters-board__intro {
+  display: grid;
+  gap: var(--space-m);
+  align-content: start;
+}
+
+.supporters-board .adopt__cta {
+  color: var(--bg);
+  background: var(--fg);
+}
+
+/* the first three, side by side over the table: their number, name, colors, founding and
+   since, one under the other */
+.supporters-top {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* a card on the board's columns: the number and, in its last column, founding (if so) and the date
+   on top, the rest under them, founding a column wide */
+.supporter.supporter--top {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+  gap: var(--space-xs) normal;
+  grid-column: 1 / -1;
+  padding-block: var(--space-xs) var(--space-s);
+  border-block: 0;
+}
+
+.supporter.supporter--top > *,
+.supporter.supporter--top .supporter__meta > * {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.supporter--top .supporter__rank {
+  grid-column: 1 / -2;
+  grid-row: 1 / span 2;
+  text-align: start;
+}
+
+.supporter.supporter--top .supporter__meta {
+  display: contents;
+}
+
+.supporter.supporter--top .supporter__since {
+  grid-column: -2 / -1;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.supporter.supporter--top .supporter__founding {
+  grid-column: -2 / -1;
+  grid-row: 1;
+  justify-self: stretch;
+}
+
+.supporter.supporter--top:has(.supporter__founding) .supporter__since {
+  grid-row: 2;
+}
+
+/* in between, a column too narrow for the word: two */
+@media (min-width: 40.01rem) and (max-width: 75rem) {
+  .supporter.supporter--top .supporter__founding {
+    grid-column: -3 / -1;
+  }
+}
+
+.supporter.supporter--top .supporter__meta > :empty {
+  display: none;
+}
+
+/* in between (no panel yet): the first three and the counts three across, the whole width */
+@media (min-width: 40.01rem) {
+  .supporter.supporter--top,
+  .supporters-board__counts > div {
+    grid-column: span 4;
+  }
+
+  .supporters-board__intro {
+    grid-column: 1 / span 6;
+  }
+}
+
+.supporters-board__rows {
+  display: grid;
+  grid-template-columns: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+/* a patron's face in their row, on a phone: under the number, the column's width; on a card, small */
+.supporter__face {
+  display: grid;
+  place-items: center;
+  grid-column: 1;
+  grid-row: 2 / span 2;
+  align-self: start;
+  aspect-ratio: 1;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.supporter__face img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.supporter.supporter--top .supporter__face {
+  grid-row: auto;
+  inline-size: 6rem;
+}
+
+@media (max-width: 75rem) {
+  .supporters-board__now {
+    display: none;
+  }
+
+  /* no panel to show anyone in: no row shown either */
+  .supporter::before {
+    display: none;
+  }
+
+  .supporters-board .supporter.is-on {
+    color: inherit;
+  }
+
+  .supporters-board .supporter.is-on .supporter__founding {
+    color: var(--bg);
+    background: var(--fg);
+  }
+
+  /* stacked, the sentence and the counts a step from what follows, not the wide view's gap */
+  .supporters-board__intro,
+  .supporters-board__counts {
+    margin-block-end: var(--space-l);
+  }
+}
+
+@media (min-width: 75.01rem) {
+  .supporter__face {
+    display: none;
+  }
+}
+
+/* what it takes to join the first three: a slim black row of its own between them and the rest */
+.supporters-board__next {
+  grid-column: 1 / -1;
+  padding: var(--space-2xs);
+  color: var(--bg);
+  background: var(--fg);
+  text-align: center;
+}
+
+.supporters-board__next a {
+  color: inherit;
+}
+
+.supporter {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  row-gap: var(--space-2xs);
+  padding-block: var(--space-xs);
+  border-block-end: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  transition: color 0.25s ease;
+}
+
+/* the row shown black, the black coming in from where the last one was and leaving toward the
+   next (--from, supporters-page.js) */
+.supporter::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--fg);
+  scale: 1 0;
+  transform-origin: var(--from, top);
+  transition: scale 0.35s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.supporter.is-on {
+  color: var(--bg);
+}
+
+.supporter.is-on::before {
+  scale: 1 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .supporter::before {
+    transition: none;
+  }
+}
+
+.supporter__rank {
+  grid-column: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* the first three: their number as big as the one on the left */
+.supporter__rank--top {
+  font-family: var(--font-tnum);
+  font-size: calc(var(--text-2xl) / 2);
+}
+
+.supporter__name {
+  grid-column: 2 / -1;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.supporter__colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  grid-column: 2 / -1;
+}
+
+/* a color they adopted: a square of it, to its page */
+.supporter__color {
+  display: block;
+  flex: none;
+  inline-size: 1rem;
+  aspect-ratio: 1;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
+}
+
+/* founding and since: on a phone one line under the colors, wide their columns' */
+.supporter__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2xs);
+  /* the band's words in the page's ink, not the wall's white */
+  color: var(--ink);
+  grid-column: 2 / -1;
+}
+
+.supporter__founding,
+.supporter__since {
+  white-space: nowrap;
+}
+
+/* founding: its cell filled, the word in the middle; the other way round on the row shown */
+.supporter__founding {
+  padding: 0.2em 0.5em;
+  color: var(--bg);
+  background: var(--fg);
+  text-align: center;
+}
+
+.supporter.is-on .supporter__founding {
+  color: var(--fg);
+  background: var(--bg);
+}
+
+.supporter__since {
+  font-variant-numeric: tabular-nums;
+}
+
+/* adopted for a holo card: a full line round it, in the ink (white on the row shown) */
+.supporter__color--shiny {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.supporter--ghost .supporter__color {
+  --c: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+@media (min-width: 75.01rem) {
+  .supporters-board__now {
+    position: sticky;
+    top: calc(var(--pill-top) + var(--pill-h) + var(--space-m));
+    grid-column: -4 / -1;
+    grid-row: 2 / span 2;
+    align-self: start;
+  }
+
+  /* who they are, the counts on their right; under them the table on the left, the first three
+     right over it, in its columns, three each, and the one shown on its right */
+  .color-page--detail .slide.supporters-board {
+    row-gap: 0;
+  }
+
+  .supporters-board__intro {
+    grid-column: 1 / 4;
+    grid-row: 1;
+  }
+
+  .supporters-board__counts {
+    grid-column: 4 / -1;
+    grid-row: 1;
+  }
+
+  .supporter.supporter--top,
+  .supporters-board__counts > div {
+    grid-column: span 3;
+  }
+
+  .supporters-top {
+    grid-column: 1 / -4;
+    grid-row: 2;
+  }
+
+  .supporters-board__rows {
+    grid-column: 1 / -4;
+    grid-row: 3;
+  }
+
+  /* rank, name, colors, founding, since: one line, on the columns */
+  .supporter {
+    grid-template-columns: subgrid;
+  }
+
+  .supporter__name {
+    grid-column: 2 / span 4;
+  }
+
+  .supporter__colors {
+    grid-column: 6 / span 2;
+  }
+
+  .supporter__meta {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 8 / -1;
+    column-gap: normal;
+  }
+}
+
+/* the adopter's face on the card's corner, upright, leaning less than the card */
+.card-badge {
+  position: absolute;
+  z-index: 3;
+  right: -1.1rem;
+  bottom: -1.1rem;
+  display: grid;
+  place-items: center;
+  inline-size: 3.4rem;
+  block-size: 3.4rem;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0.6rem 1.4rem rgb(0 0 0 / 0.35);
+  font-size: 1.3rem;
+  font-weight: var(--weight-display);
+  text-decoration: none;
+  transform: translate(var(--lean-x, 0), var(--lean-y, 0)) rotate(calc(var(--r, 0deg) * -1));
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.card-badge--founding {
+  --ring: 4px;
+  overflow: visible;
+  box-shadow:
+    0 0 0 var(--ring) #000,
+    0 0.6rem 1.4rem rgb(0 0 0 / 0.35);
+}
+
+/* now and then a glint runs round the ring: the light's angle turning, masked to the ring */
+@property --glint {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.card-badge--founding::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ring) * -1);
+  padding: var(--ring);
+  background: conic-gradient(
+    from var(--glint),
+    transparent 0 66%,
+    rgb(255 255 255 / 0.55) 76%,
+    #fff 83%,
+    rgb(255 255 255 / 0.55) 89%,
+    transparent 97%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: ring-glint 7s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes ring-glint {
+  0%,
+  72% {
+    --glint: 0deg;
+    opacity: 0;
+  }
+  74% {
+    opacity: 1;
+  }
+  98% {
+    opacity: 1;
+  }
+  100% {
+    --glint: 1turn;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-badge--founding::after {
+    display: none;
+  }
+}
+
+.card-badge img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* pressed on last, once the card and its foil are in */
+.card-badge {
+  animation: badge-in 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) 1.8s backwards;
+}
+
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-badge {
+    animation: none;
+  }
+}
+
+.rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-s);
+  max-width: 40ch;
+}
+
+.rules li {
+  font-size: var(--text-base);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.rules li:not(:last-child)::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid var(--fg);
+}
+
+.code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: var(--text-base);
+  border: var(--line) solid var(--fg);
+  padding: var(--space-xs) var(--space-s);
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.formats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  max-width: 40ch;
+}
+
+.formats li {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  text-transform: uppercase;
+  border: var(--line) solid var(--fg);
+  padding: 0.35em 0.7em;
+}
+
+.btn {
+  font-size: var(--text-base);
+  font-weight: var(--weight-label);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  border: var(--line) solid var(--fg);
+  padding: var(--space-xs) var(--space-m);
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.btn:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.footer {
+  min-height: auto;
+  gap: var(--space-m);
+  padding-block: var(--space-l);
+}
+
+.footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s) var(--space-m);
+}
+
+.footer__share {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-inline-size: 0;
+}
+
+.footer__share a {
+  overflow-wrap: anywhere;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.footer__share button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 0;
+  color: var(--fg);
+  background: none;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.footer__share button svg {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+}
+
+.footer__share button:hover,
+.footer__share button:focus-visible {
+  outline: none;
+  color: var(--bg);
+  background: var(--fg);
+}
+
+/* the adopt button again, in the page's own colors */
+.footer__adopt {
+  margin: 0;
+}
+
+.footer__adopt[hidden] {
+  display: none;
+}
+
+/* the adopt button, at the end of a color's page and under its title */
+.footer__adopt a,
+.hero__stats a.adopt-cta,
+.not-found__more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.75rem 1.3rem;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--fg);
+  text-decoration: none;
+  transition: scale 0.2s ease;
+}
+
+/* the heart's box is wider than the heart, so its side gets less room to look even */
+.footer__adopt a:has(.hero__heart),
+.hero__stats a.adopt-cta {
+  padding-inline-end: 1.15rem;
+}
+
+.not-found__more a:hover,
+.not-found__more a:focus-visible {
+  scale: 1.04;
+}
+
+/* an adopt button pointed at fills with the color it adopts, from its start, the words in the ink
+   that reads on it (--page-color, --page-ink: detail.js, adopt-page.js) */
+:is(.adopt__cta, .footer__adopt a, .hero__stats a.adopt-cta) {
+  position: relative;
+  isolation: isolate;
+  transition: color 0.3s ease;
+}
+
+:is(.adopt__cta, .footer__adopt a, .hero__stats a.adopt-cta)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--page-color, var(--fg));
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.35s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+:is(.adopt__cta, .footer__adopt a, .hero__stats a.adopt-cta):is(:hover, :focus-visible) {
+  color: var(--page-ink, var(--bg));
+}
+
+:is(.adopt__cta, .footer__adopt a, .hero__stats a.adopt-cta):is(:hover, :focus-visible)::before {
+  scale: 1 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.adopt__cta, .footer__adopt a, .hero__stats a.adopt-cta)::before {
+    transition: none;
+  }
+}
+
+/* a section's link, beside its heading once you're over it */
+.color-page [id] {
+  scroll-margin-top: var(--space-m);
+}
+
+.anchor {
+  margin-inline-start: 0.25em;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 300;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+h2:hover > .anchor,
+.anchor:focus-visible {
+  opacity: 0.35;
+}
+
+/* clipped, not a scroller, so the settings can stick to the window's foot; no dense
+   slide's padding, which would lift them */
+.color-page .slide.color-art {
+  position: relative;
+  justify-content: flex-end;
+  block-size: 100svh;
+  min-height: 0;
+  padding: 0;
+  overflow: clip;
+}
+
+/* four rows, each in full; cut only at the sides */
+.gallery {
+  --row: 22svh;
+  --gap: var(--col-gap, 1rem);
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  translate: 0 -50%;
+  block-size: calc(4 * var(--row) + 3 * var(--gap));
+  row-gap: var(--gap);
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+}
+
+.gallery.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.gallery__title {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.gallery__title[hidden] {
+  display: none;
+}
+
+.gallery__name {
+  margin: 0;
+  text-align: left;
+}
+
+.gallery__track {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    opacity 0.5s cubic-bezier(0.3, 0.7, 0, 1),
+    filter 0.5s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.gallery.is-settled {
+  perspective: none;
+}
+
+.gallery.is-settled .gallery__track {
+  transform-style: flat;
+}
+
+.gallery .tile {
+  position: absolute;
+  left: 0;
+  margin: 0;
+  overflow: hidden;
+  opacity: 0;
+  translate: 0 0 -160px;
+  transition:
+    opacity 0.4s ease-out calc(var(--d, 0ms) + 120ms),
+    translate 0.7s cubic-bezier(0.2, 0.75, 0, 1) var(--d, 0ms);
+}
+
+.gallery .tile--neighbor {
+  overflow: visible;
+}
+
+.gallery.is-in .tile {
+  opacity: 1;
+  translate: 0 0 0;
+}
+
+.gallery.is-settled .tile {
+  translate: none;
+}
+
+.gallery.is-behind .gallery__track {
+  filter: blur(10px);
+  opacity: 0.55;
+}
+
+.tile__open {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--wash, none);
+  cursor: pointer;
+}
+
+.tile__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.28), transparent 40%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.tile__name,
+.tile__share {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  padding: 0.25em 0.75em;
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* as palettes, the picture under the pointer is enough: for now, no pills, no shade */
+.tile__open:has(.tile__palette) :is(.tile__name, .tile__share),
+.tile__open:has(.tile__palette)::after {
+  display: none;
+}
+
+.tile__name {
+  top: 0.5rem;
+  right: 0.5rem;
+  max-inline-size: calc(100% - 1rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #0a0a0a;
+  background: #fff;
+}
+
+.tile__share {
+  bottom: 0.5rem;
+  left: 0.5rem;
+  color: #fff;
+  background: rgb(40 40 40 / 0.45);
+  backdrop-filter: blur(10px);
+}
+
+@media (hover: hover) {
+  .gallery:not(.is-dragging) .tile:hover :is(.tile__name, .tile__share),
+  .gallery:not(.is-dragging) .tile:hover .tile__open::after {
+    opacity: 1;
+  }
+}
+
+.tile__open:focus-visible :is(.tile__name, .tile__share),
+.tile__open:focus-visible::after {
+  opacity: 1;
+}
+
+.tile__open:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
+}
+
+.tile__open img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.tile__open img.is-loaded {
+  opacity: 1;
+}
+
+/* a work as its palette, the size of the picture: under the pointer its colors even out */
+.tile__palette {
+  display: flex;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.tile__palette i {
+  flex: var(--share) 1 0;
+  min-inline-size: min(1rem, 100% / var(--n));
+  transition: flex-grow 0.3s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.tile__open:has(.tile__palette) {
+  background: none;
+}
+
+/* as palettes, the picture itself under the pointer, its palette round it as a frame */
+.tile__open img.tile__peek {
+  position: absolute;
+  inset: 1rem;
+  inline-size: calc(100% - 2rem);
+  block-size: calc(100% - 2rem);
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+@media (hover: hover) {
+  .gallery:not(.is-dragging) .tile:hover .tile__peek.is-loaded {
+    opacity: 1;
+  }
+}
+
+/* taller than wide: the colors in bands, top to bottom */
+.tile__palette--tall {
+  flex-direction: column;
+}
+
+.tile__palette--tall i {
+  min-inline-size: 0;
+  min-block-size: min(1rem, 100% / var(--n));
+}
+
+.gallery.is-even .tile__palette i {
+  flex-grow: 1;
+}
+
+@media (hover: hover) {
+  .gallery:not(.is-dragging) .tile:hover .tile__palette i {
+    flex-grow: 1;
+  }
+
+  /* the same width each: under the pointer, each its share */
+  .gallery.is-even:not(.is-dragging) .tile:hover .tile__palette i {
+    flex-grow: var(--share);
+  }
+}
+
+/* the art section's menu, as the wall's list of lists: a round button at the bottom left,
+   its choices above it */
+/* at the section's foot, or the window's while the section runs past it */
+.art-settings {
+  position: sticky;
+  bottom: var(--space-s);
+  z-index: 3;
+  align-self: flex-start;
+  margin: var(--space-s);
+  transition: opacity 0.2s ease;
+}
+
+.art-settings.is-away {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.art-settings > button {
+  display: grid;
+  place-items: center;
+  inline-size: var(--pill-h);
+  block-size: var(--pill-h);
+  padding: 0;
+  border: 0;
+  color: var(--bg);
+  background: var(--fg);
+  cursor: pointer;
+}
+
+.art-settings > button svg {
+  display: block;
+  inline-size: 1.1rem;
+}
+
+.art-settings__menu {
+  position: absolute;
+  inset: auto auto calc(100% + 0.6rem) 0;
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 15rem;
+  padding: 0.3rem;
+  color: var(--bg);
+  background: var(--fg);
+}
+
+.art-settings__menu[hidden] {
+  display: none;
+}
+
+.art-settings__menu hr {
+  margin: 0.2rem 0.75rem;
+  border: 0;
+  border-top: 1px solid currentColor;
+  opacity: 0.2;
+}
+
+.art-settings__menu button {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: 0.5rem 0.75rem 0.5rem 2rem;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.art-settings__menu button small {
+  font-size: inherit;
+  font-weight: var(--weight-body);
+  opacity: 0.7;
+}
+
+/* a tick for what's on */
+.art-settings__menu button::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.8rem;
+  inline-size: 0.35rem;
+  block-size: 0.65rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  opacity: 0;
+  translate: 0 -65%;
+  rotate: 45deg;
+}
+
+.art-settings__menu button[aria-checked="true"]::before {
+  opacity: 1;
+}
+
+/* a choice within the one above it */
+.art-settings__menu .art-settings__inset {
+  padding-inline-start: 3.25rem;
+}
+
+.art-settings__menu .art-settings__inset::before {
+  left: 2.05rem;
+}
+
+/* pop culture's kinds, folded away under it until asked for */
+.art-settings__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem;
+}
+
+.art-settings__kinds {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.art-settings__kinds[hidden] {
+  display: none;
+}
+
+.art-settings__menu .art-settings__fold {
+  align-items: center;
+  padding: 0 0.6rem;
+}
+
+.art-settings__menu .art-settings__fold::before {
+  content: none;
+}
+
+.art-settings__fold svg {
+  display: block;
+  inline-size: 1rem;
+  transition: rotate 0.2s ease;
+}
+
+.art-settings__fold[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+.art-settings__menu [aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}
+
+.art-settings__menu button:hover,
+.art-settings__menu button:focus-visible {
+  outline: none;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+}
+
+.lightbox__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-out;
+}
+
+/* one white mount round the picture and its plaque */
+.lightbox__figure {
+  position: relative;
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  margin-inline-end: 2.2rem;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.lightbox__frame {
+  position: relative;
+}
+
+.lightbox__mat {
+  position: absolute;
+  inset: calc(var(--space-xs) * -1);
+  background: var(--paper);
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.18);
+}
+
+.lightbox__frame img {
+  position: relative;
+  display: block;
+  max-inline-size: min(64vw, 60rem);
+  max-block-size: min(70svh, 100svh - 16rem);
+  inline-size: auto;
+  block-size: auto;
+}
+
+/* pixel art opens as itself: no mount, its pixels sharp, as big as a picture */
+.lightbox--pixel .lightbox__mat {
+  display: none;
+}
+
+.lightbox--pixel .lightbox__frame img {
+  inline-size: min(64vw, 70svh, 40rem);
+  image-rendering: pixelated;
+}
+
+.lightbox--pixel .lightbox__info {
+  align-items: center;
+  text-align: center;
+}
+
+/* hung on the mount's right edge, as tall as it, a swatch per color by its share */
+.lightbox__palette {
+  position: absolute;
+  inset-block: calc(var(--space-xs) * -1);
+  left: calc(100% + var(--space-xs));
+  pointer-events: auto;
+}
+
+.lightbox__palette .art__palette {
+  flex-direction: column;
+  block-size: 100%;
+}
+
+.lightbox__palette .art__palette > a {
+  inline-size: 1.2rem;
+  min-inline-size: 0;
+  block-size: auto;
+  min-block-size: 0.6rem;
+  transform-origin: left;
+}
+
+.lightbox__palette .art__palette > a.is-match {
+  inline-size: 2.2rem;
+}
+
+.lightbox__palette .art__square {
+  top: 50%;
+  left: 0;
+  min-block-size: 0;
+  translate: 0 -50%;
+  transition:
+    inline-size 0.34s cubic-bezier(0.3, 0.7, 0, 1),
+    min-block-size 0.34s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.lightbox__palette .art__palette > a:is(:hover, :focus-visible) .art__square {
+  inline-size: 4.5rem;
+  min-inline-size: 0;
+  block-size: 100%;
+  min-block-size: 4.5rem;
+}
+
+/* wider than tall: the palette along the mount's top edge instead */
+.lightbox--wide .lightbox__figure {
+  margin-inline-end: 0;
+  margin-block-start: 2.2rem;
+}
+
+.lightbox--wide .lightbox__palette {
+  inset: auto calc(var(--space-xs) * -1) calc(100% + var(--space-xs));
+}
+
+.lightbox--wide .lightbox__palette .art__palette {
+  flex-direction: row;
+  align-items: flex-end;
+  block-size: auto;
+}
+
+.lightbox--wide .lightbox__palette .art__palette > a {
+  inline-size: auto;
+  min-inline-size: 0.6rem;
+  block-size: 1.2rem;
+  min-block-size: 0;
+  transform-origin: bottom;
+}
+
+.lightbox--wide .lightbox__palette .art__palette > a.is-match {
+  inline-size: auto;
+  block-size: 2.2rem;
+}
+
+.lightbox--wide .lightbox__palette .art__square {
+  top: auto;
+  bottom: 0;
+  left: 50%;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 100%;
+  min-block-size: 0;
+  translate: -50% 0;
+  transition:
+    block-size 0.34s cubic-bezier(0.3, 0.7, 0, 1),
+    min-inline-size 0.34s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.lightbox--wide .lightbox__palette .art__palette > a:is(:hover, :focus-visible) .art__square {
+  inline-size: 100%;
+  min-inline-size: 4.5rem;
+  block-size: 4.5rem;
+  min-block-size: 0;
+}
+
+/* one swatch per color, as wide as its share, all the same height and top-aligned */
+.art__palette {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.art__palette > a {
+  position: relative;
+  flex-basis: 0;
+  min-inline-size: 0.6rem;
+  block-size: 1.2rem;
+  transform-origin: top;
+}
+
+/* the page's own color hangs lower */
+.art__palette > a.is-match {
+  block-size: 1.8rem;
+}
+
+.art__palette > a:is(:hover, :focus-visible) {
+  z-index: 1;
+  outline: none;
+}
+
+/* the swatch keeps its place; over it, a square in its color grows out of it
+   and its closest name slides in at the bottom */
+.art__square {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 100%;
+  overflow: hidden;
+  background: inherit;
+  translate: -50% 0;
+  pointer-events: none;
+  transition:
+    block-size 0.34s cubic-bezier(0.3, 0.7, 0, 1),
+    min-inline-size 0.34s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.art__palette > a:is(:hover, :focus-visible) .art__square {
+  min-inline-size: 4.5rem;
+  block-size: 4.5rem;
+}
+
+.art__name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.3rem 0.35rem;
+  line-height: 1.15;
+  color: var(--paper);
+  background: var(--ink);
+  translate: 0 101%;
+  transition: translate 0.22s ease-in;
+}
+
+.art__name > span {
+  display: block;
+  opacity: 0;
+  translate: 0 0.4rem;
+  transition:
+    opacity 0.15s,
+    translate 0.15s;
+}
+
+.art__palette > a:is(:hover, :focus-visible) .art__name {
+  translate: 0 0;
+  transition: translate 0.3s cubic-bezier(0.3, 0.7, 0, 1) 0.12s;
+}
+
+.art__palette > a:is(:hover, :focus-visible) .art__name > span {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.25s ease-out 0.24s,
+    translate 0.3s cubic-bezier(0.3, 0.7, 0, 1) 0.24s;
+}
+
+.lightbox__info {
+  position: relative;
+  inline-size: 0;
+  min-inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  line-height: 1.35;
+  pointer-events: auto;
+}
+
+.lightbox__info a {
+  color: inherit;
+}
+
+.lightbox__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.lightbox__source {
+  opacity: 0.7;
+}
+
+/* the palette's names and hexes to the clipboard, astride the mount's lower edge at its
+   right, as the intro's buttons sit on its card; the mount a little taller for it */
+.lightbox__figure:has(.lightbox__copy) {
+  padding-block-end: 0.6rem;
+}
+
+.lightbox__copy {
+  position: absolute;
+  top: calc(100% + var(--space-xs) - 0.9rem);
+  right: var(--space-xs);
+  display: inline-flex;
+  align-items: center;
+  block-size: 1.8rem;
+  padding: 0 0.85em;
+  border: 0;
+  color: var(--paper);
+  background: var(--ink);
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.lightbox__copy:hover,
+.lightbox__copy:focus-visible {
+  outline: none;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+@media (max-width: 700px) {
+  .lightbox--wide .lightbox__frame img {
+    max-inline-size: calc(100vw - 2 * var(--gutter) - 2 * var(--space-xs));
+  }
+  .lightbox__frame img {
+    max-inline-size: calc(100vw - 2 * var(--gutter) - 2.2rem - 2 * var(--space-xs));
+    max-block-size: min(56svh, 100svh - 16rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery .tile {
+    opacity: 1;
+    translate: none;
+  }
+  .tile__open img {
+    transition: none;
+  }
+}
+
+.colophon {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-m) var(--space-l);
+  padding: var(--space-m) var(--gutter);
+  color: var(--fill-ink, #fff);
+  background: var(--fill, var(--ink));
+}
+
+.colophon__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-m);
+}
+
+.colophon a {
+  color: inherit;
+}
+
+.colophon__color {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 40rem) {
+  .colophon {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.color-hero {
+  min-height: 100svh;
+}
+
+.color-hero__close {
+  position: fixed;
+  z-index: 8;
+  top: var(--pill-top);
+  /* the wall's ? is 2.4rem wide, its right edge 24px from the screen: a fixed box already
+     stops short of a classic scrollbar, so that much is taken off here */
+  right: calc(var(--space-s) - (100vw - 100%));
+  display: grid;
+  place-items: center;
+  inline-size: 2.4rem;
+  block-size: var(--pill-h);
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+
+.color-hero__close svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.color-hero__close:hover,
+.color-hero__close:focus-visible {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+@media (max-width: 40rem) {
+  .color-hero__close {
+    top: var(--space-2xs);
+    right: calc(1rem + var(--scrollbar, 0px));
+  }
+}
+
+/* detail.js places it at center + x·32vw, y·30vh */
+.color-hero__card {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) translate(calc(var(--x, 0.5) * 32vw), calc(var(--y, 0) * 30vh))
+    rotate(var(--r, 6deg));
+}
+
+/* not before it's placed, where it came from or at random (detail.js) */
+@media (scripting: enabled) {
+  .color-hero:not(.adopt) .color-hero__card:not(.is-placed) {
+    visibility: hidden;
+  }
+}
+
+.color-hero__card .swatchcard {
+  --card-w: clamp(13rem, 21vw, 24rem);
+  inline-size: var(--card-w);
+  font-size: calc(var(--card-w) * 0.205);
+}
+
+/* keeps long names clear of the card's landing zone */
+.color-hero .hero__content {
+  max-width: 52vw;
+}
+
+.color-hero .hero__title {
+  text-wrap: balance;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+
+.color-hero .hero__title.is-breaking {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.color-hero__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+/* a color's page and the pages like it: the brand's C sets the margin, running text 40 characters wide */
+.color-page {
+  --gutter: var(--brand-c);
+  --inset: var(--gutter);
+}
+
+/* on a phone the margin a gap of the grid, not the C */
+@media (max-width: 40rem) {
+  .color-page {
+    --gutter: var(--space-s);
+    --inset: 0;
+  }
+}
+
+.color-page :is(p, li, dd) {
+  max-width: 40ch;
+}
+
+/* tabular figures only where hex codes and numbers line up; in a name they'd widen the
+   hyphen of Red-Handed */
+.hero__stats,
+.wall__result-hex {
+  font-variant-numeric: tabular-nums;
+}
+
+.color-page .slide--dense {
+  min-height: auto;
+  padding-block: var(--space-l);
+}
+
+/* a section waiting for its content keeps about the room it will take, so nothing below jumps */
+.color-page .slide.is-filling {
+  min-height: 70svh;
+}
+
+.color-page .color-art.is-filling {
+  min-height: min(100svh, 56rem);
+}
+
+.color-page .color-fill {
+  --bg: var(--fill);
+  --fg: var(--fill-ink, #fff);
+  min-height: 90svh;
+  justify-content: center;
+}
+
+/* one step between the parts of a section, the gap alone, and a heading's own size more above one
+   that follows */
+.color-page :is(.slide, .hero__content) {
+  gap: 2.5em;
+}
+
+:where(.color-page .slide, .color-page .hero__content) > * {
+  margin-block: 0;
+}
+
+.color-page .slide > * + h2 {
+  margin-block-start: 1em;
+}
+
+.color-fill__hex {
+  font-family: var(--font-tnum);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.color-fill__ink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.color-specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-s) var(--space-m);
+  margin: 0;
+}
+
+.color-specs dd {
+  margin: var(--space-2xs) 0 0;
+}
+
+/* the drawing standing at the left of its title and text, one size whatever the text */
+.color-specs__pair {
+  position: relative;
+  padding-inline-start: 2.1em;
+}
+
+/* hovered or focused, each drawing in its real colors */
+.mix-viz [class^="mix-"] {
+  transition: fill 0.25s ease;
+}
+
+.color-specs__pair {
+  cursor: default;
+}
+
+.color-specs__pair:is(:hover, .is-lit) .mix-r {
+  fill: #ff2b2b;
+}
+
+.color-specs__pair:is(:hover, .is-lit) .mix-g {
+  fill: #19d14a;
+}
+
+.color-specs__pair:is(:hover, .is-lit) .mix-b {
+  fill: #2b5cff;
+}
+
+.color-specs__pair:is(:hover, .is-lit) .mix-c {
+  fill: #00b4ee;
+}
+
+.color-specs__pair:is(:hover, .is-lit) .mix-m {
+  fill: #ec008c;
+}
+
+.color-specs__pair:is(:hover, .is-lit) .mix-y {
+  fill: #ffe600;
+}
+
+.color-specs__pair:is(:hover, .is-lit) .mix-k {
+  fill: #111;
+}
+
+.color-specs__pair:is(:hover, .is-lit) .mix-heat {
+  fill: url(#mix-heat);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mix-viz [class^="mix-"] {
+    transition: none;
+  }
+}
+
+.mix-viz {
+  position: absolute;
+  inset-block-start: 0.15em;
+  inset-inline-start: 0;
+  block-size: 6.6em;
+  inline-size: auto;
+  overflow: visible;
+}
+
+/* on the grid, the title and text on the column's line, the drawing just before the gutter: in
+   the column before, against its line */
+.color-page--detail .color-specs__pair {
+  padding-inline-start: 0;
+}
+
+.color-page--detail .mix-viz {
+  inset-inline: auto calc(100% + var(--col-gap));
+}
+
+/* on a phone the margin has no room for it: its copy lying down, under its text (mix-viz.js) */
+.mix-viz--lying {
+  display: none;
+}
+
+.color-specs__pair:is(:hover, .is-lit) .mix-viz--lying .mix-heat {
+  fill: url(#mix-heat-lying);
+}
+
+@media (max-width: 40rem) {
+  .color-page--detail .mix-viz:not(.mix-viz--lying) {
+    display: none;
+  }
+
+  .color-page--detail .mix-viz--lying {
+    position: static;
+    display: block;
+    margin-block-start: var(--space-2xs);
+    inline-size: 6.6em;
+    block-size: auto;
+  }
+}
+
+.color-specs--formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-l);
+}
+
+.color-specs--formats dd {
+  white-space: nowrap;
+  font-family: var(--font-tnum);
+  font-variant-numeric: tabular-nums;
+}
+
+.color-specs__copy {
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: copy;
+}
+
+.color-specs dt.is-copied::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.35em;
+  block-size: 0.7em;
+  margin-inline-start: 0.6em;
+  border: solid currentColor;
+  border-width: 0 0.14em 0.14em 0;
+  rotate: 45deg;
+  translate: 0 -0.1em;
+}
+
+.color-specs__copy:hover {
+  text-decoration: underline;
+  text-decoration-thickness: var(--line);
+  text-underline-offset: 0.15em;
+}
+
+.color-about {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-s) var(--space-m);
+  max-width: 72rem;
+}
+
+.color-about:empty {
+  display: none;
+}
+
+.color-about p {
+  margin: 0;
+}
+
+.color-about strong {
+  font-weight: var(--weight-label);
+}
+
+.color-words__title {
+  max-width: 18ch;
+}
+
+.color-specs--words {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  max-width: 72rem;
+}
+
+/* a color's page on a grid of twelve columns (four on a phone) inside each section's margins, the
+   art's aside: every part across all of them unless placed, the columns drawn as hairlines that
+   build down as a section comes in */
+.color-page--detail {
+  --cols: 4;
+  --col-gap: var(--space-s);
+}
+
+@media (min-width: 40.01rem) {
+  .color-page--detail {
+    --cols: 12;
+  }
+}
+
+.color-page--detail .slide:not(.color-art) {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  align-content: center;
+  column-gap: var(--col-gap);
+}
+
+/* a wiki picture as it is, no frame round it, at any width */
+.color-page--detail .wiki-index__picture {
+  padding: 0;
+  background: none;
+}
+
+/* hidden stays hidden (the adopt page's certificate till there is one), the grid above notwithstanding */
+.color-page--detail .slide[hidden] {
+  display: none;
+}
+
+/* the card, placed over the hero as it is, stays out of the grid */
+:where(.color-page--detail .slide:not(.color-art)) > :where(:not(.color-hero__card)) {
+  grid-column: 1 / -1;
+}
+
+.color-page--detail .slide:not(.color-art)::before {
+  --hair: color-mix(in srgb, currentColor 14%, transparent);
+  --step: calc((100% + var(--col-gap)) / var(--cols));
+  --col: calc(var(--step) - var(--col-gap));
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline: var(--gutter);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--hair) 0 1px,
+    transparent 1px calc(var(--col) - 1px),
+    var(--hair) calc(var(--col) - 1px) var(--col),
+    transparent var(--col) var(--step)
+  );
+  transform-origin: top;
+  pointer-events: none;
+  animation: grid-in linear both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 80%;
+}
+
+/* not the hero: the brand and the close button are in it, and would stay under the sections
+   after it */
+.color-page--detail .slide.hero {
+  isolation: auto;
+}
+
+/* the lines only where the parts sit on them: not on the intro, nor on the last word */
+.color-page--detail .slide:is(.hero, .footer)::before {
+  display: none;
+}
+
+@keyframes grid-in {
+  from {
+    scale: 1 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .color-page--detail .slide::before {
+    animation: none;
+  }
+}
+
+/* wide, a section's facts in a column of their own on the right, under its title */
+@media (min-width: 64.01rem) {
+  .color-page :is(.color-words, .color-fill) {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .color-page :is(.color-words .color-about, .color-fill__ink, .color-specs--formats) {
+    grid-column: 1 / 8;
+  }
+
+  .color-page :is(.color-specs--words, .color-specs--mix) {
+    grid-column: 9 / 12;
+    grid-row: 2 / span 2;
+    grid-template-columns: minmax(0, 1fr);
+    align-self: start;
+  }
+
+  .color-words .color-about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* everything on the grid's lines: every section the same margins, the same at either side, the
+   rail in the right one, so the lines run on from one to the next; what holds parts a subgrid, the gap the page's, so its
+   parts are on the lines too; an inset is a column */
+.color-page--detail {
+  --inset: 0;
+}
+
+:where(
+    .color-page--detail
+      :is(
+        .hero__content,
+        .color-hero__intro,
+        .color-fill__ink,
+        .color-about,
+        .color-wiki,
+        .wiki-index,
+        .wiki-index__row
+      )
+  )
+  > * {
+  grid-column: 1 / -1;
+}
+
+.color-page--detail :is(.color-hero__intro, .color-fill__ink, .color-about, .neighbors:not(.neighbors--ramp)) {
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: normal;
+}
+
+/* the neighbors' rows as far apart as their columns */
+.color-page--detail .neighbors:not(.neighbors--ramp) {
+  row-gap: var(--col-gap);
+}
+
+.color-page--detail :is(.color-hero__intro, .color-fill__ink) {
+  row-gap: 0.4em;
+}
+
+/* text as wide as the columns it's on, not a measure of its own */
+.color-page--detail
+  :is(
+    p,
+    li,
+    dd,
+    .color-about,
+    .color-specs--words,
+    .dictionary,
+    .wiki-index__text,
+    .wiki-index__words,
+    .color-words__title
+  ) {
+  max-width: none;
+}
+
+.color-page--detail .dictionary,
+.color-page--detail .dictionary--whole {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.color-page--detail .neighbors:not(.neighbors--ramp) > * {
+  grid-column: span 2;
+}
+
+@media (min-width: 40.01rem) {
+  .color-page--detail :is(.slide, .hero__content, .color-hero__intro, .color-fill__ink) > .inset {
+    grid-column-start: 2;
+  }
+
+  .color-page--detail .footer__about {
+    grid-column: 2 / 8;
+  }
+
+  /* the adopt tiers on the hero's columns: the amount on the first, what it gets inset like the
+     intro, as wide */
+  .color-page--detail :is(.adopt__tiers, .adopt__tiers li) {
+    grid-template-columns: subgrid;
+    column-gap: normal;
+  }
+
+  .color-page--detail .adopt__tiers li {
+    grid-column: 1 / -1;
+  }
+
+  .color-page--detail .adopt__tiers li > b {
+    grid-column: 1 / -1;
+  }
+
+  .color-page--detail .adopt__tiers li > span {
+    grid-column: 2 / span 6;
+  }
+
+  /* the adopt button and the links after it on one line, the links on a column's line; without
+     the button, the links where it would start */
+  .color-page--detail .footer__adopt {
+    grid-column: 2 / span 3;
+    align-self: center;
+  }
+
+  .color-page--detail .footer__nav {
+    grid-column: 2 / -1;
+    align-self: center;
+  }
+
+  .color-page--detail .footer__adopt:not([hidden]) + .footer__nav {
+    grid-column: 5 / -1;
+  }
+
+  /* the color's intro in the hero: three columns at most */
+  .color-page--detail .color-hero__intro > * {
+    grid-column: 2 / span 6;
+  }
+
+  /* the line under it (when it was added, by whom) starting with it */
+  .color-page--detail .hero .hero__stats {
+    grid-column-start: 2;
+  }
+
+  .color-page--detail .color-dictionary {
+    grid-column: 1 / 8;
+  }
+
+  .color-page--detail .color-words__title {
+    grid-column: 1 / 9;
+  }
+
+  .color-page--detail .hero .hero__content {
+    display: grid;
+    grid-template-columns: subgrid;
+    column-gap: normal;
+    grid-column: 1 / 8;
+    inline-size: auto;
+    max-width: none;
+  }
+
+  /* the formats two to a row, each a span of three */
+  .color-page--detail .color-specs--formats {
+    display: grid;
+    grid-template-columns: subgrid;
+    column-gap: normal;
+  }
+
+  .color-page--detail .color-specs--formats > * {
+    grid-column: span 3;
+  }
+
+  .color-page--detail .neighbors:not(.neighbors--ramp) > * {
+    grid-column: span 4;
+  }
+
+  /* the wiki's rows seven columns wide, set off by whole columns; a picture two of them; the wiki
+     in the section's columns, through what holds it */
+  .color-page--detail :is(.color-wiki, .wiki-index, .wiki-index__row, .wiki-index__body) {
+    display: grid;
+    grid-template-columns: subgrid;
+    column-gap: normal;
+  }
+
+  .color-page--detail .wiki-index__row {
+    grid-column: 1 / span 7;
+    inline-size: auto;
+    margin: 0;
+  }
+
+  .color-page--detail .wiki-index__row:nth-child(4n + 2) {
+    grid-column: 4 / span 7;
+  }
+
+  .color-page--detail .wiki-index__row:nth-child(4n + 3) {
+    grid-column: 2 / span 7;
+  }
+
+  .color-page--detail .wiki-index__row:nth-child(4n + 4) {
+    grid-column: 6 / span 7;
+  }
+
+  .color-page--detail .wiki-index__body,
+  .color-page--detail .wiki-index__row:nth-child(n) .wiki-index__body:has(.wiki-index__picture) {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    margin: 0;
+  }
+
+  .color-page--detail .wiki-index__words + .wiki-index__body {
+    grid-column: 2 / -1;
+  }
+
+  /* the picture itself on the lines: as wide as its two columns, as tall as it is */
+  .color-page--detail .wiki-index__picture {
+    grid-row: 1;
+    grid-column: 1 / span 2;
+    inline-size: 100%;
+    max-block-size: none;
+  }
+
+  .color-page--detail .wiki-index__picture + .wiki-index__text {
+    grid-row: 1;
+    grid-column: 3 / -1;
+  }
+
+  .color-page--detail .wiki-index__row:nth-child(even) .wiki-index__picture {
+    grid-column: -3 / -1;
+  }
+
+  .color-page--detail .wiki-index__row:nth-child(even) .wiki-index__picture + .wiki-index__text {
+    grid-column: 1 / -3;
+  }
+
+  .color-page--detail .wiki-index__text {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 64.01rem) {
+  .color-page--detail .costs .costs__lead {
+    grid-column: 2 / 5;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .color-page--detail .costs :is(.costs__list, .costs__bar) {
+    grid-column: 5 / -1;
+  }
+
+  .color-page--detail .costs__list {
+    grid-row: 2;
+    grid-template-columns: subgrid;
+  }
+
+  .color-page--detail .costs .costs__bar {
+    max-inline-size: none;
+  }
+
+  .color-page--detail .costs__list > div {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    column-gap: normal;
+  }
+
+  .color-page--detail .costs__list dt {
+    grid-column: 1 / -3;
+  }
+
+  /* the value and, if it is, "per year", each in a column of its own; the value to the right of
+     its, so the digits line up */
+  .color-page--detail .costs__list dd {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: -3 / -1;
+    column-gap: normal;
+  }
+
+  .color-page--detail .costs__list dd > :first-child {
+    grid-column: 1;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (min-width: 761px) {
+  .color-page--detail .neighbors:not(.neighbors--ramp) > * {
+    grid-column: span 3;
+  }
+}
+
+@media (min-width: 1101px) {
+  .color-page--detail .neighbors:not(.neighbors--ramp) > * {
+    grid-column: span 2;
+  }
+}
+
+/* with room, the hero's intro and what a tier gets three columns, not six */
+@media (min-width: 75.01rem) {
+  .color-page--detail :is(.color-hero__intro > *, .adopt__tiers li > span) {
+    grid-column: 2 / span 3;
+  }
+}
+
+/* the ramp, eleven steps, one to a column, where it isn't a row to scroll */
+@media (min-width: 1101px) {
+  .color-page--detail .neighbors--ramp {
+    grid-template-columns: subgrid;
+    column-gap: normal;
+  }
+
+  .color-page--detail .neighbors--ramp > * {
+    grid-column: span 1;
+  }
+}
+
+.color-dictionary:empty,
+.color-wiki:empty {
+  display: none;
+}
+
+.dictionary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-l) var(--space-m);
+  max-width: 72rem;
+}
+
+.dictionary__entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.dictionary__senses {
+  counter-reset: sense;
+  margin: 0 0 var(--space-s);
+  padding: 0;
+  list-style: none;
+}
+
+.dictionary__senses li {
+  counter-increment: sense;
+  display: grid;
+  grid-template-columns: 1.6em 1fr;
+  gap: 0.4em;
+}
+
+.dictionary__senses li + li {
+  margin-top: 0.5em;
+}
+
+.dictionary__senses li > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.dictionary__senses li::before {
+  content: counter(sense);
+  font-weight: var(--weight-label);
+}
+
+.dictionary__source {
+  align-self: flex-start;
+}
+
+.dictionary--whole {
+  grid-template-columns: minmax(0, 52rem);
+}
+
+.color-meaning__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: last baseline;
+  gap: 0.25em;
+}
+
+.color-meaning__title[hidden] {
+  display: none;
+}
+
+.color-meaning__title .play {
+  align-self: center;
+  font-size: 1.3rem;
+}
+
+/* sized by font-size, the icon with it */
+.play {
+  position: relative;
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  font-size: 1.6rem;
+  padding: 0;
+  color: var(--fg);
+  background: transparent;
+  border: var(--line) solid currentColor;
+  cursor: pointer;
+}
+
+.play::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 0;
+  block-size: 0;
+  border-block: 0.19em solid transparent;
+  border-inline-start: 0.31em solid currentColor;
+  transform: translateX(0.05em);
+}
+
+.play--playing::before {
+  inline-size: 0.31em;
+  block-size: 0.31em;
+  border: 0;
+  background: currentColor;
+  transform: none;
+}
+
+.play:hover {
+  color: var(--bg);
+  background: var(--fg);
+}
+
+.wiki-index {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.wiki-index__row {
+  --stagger: 0px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  inline-size: min(100% - var(--stagger), 46rem);
+  margin-inline-start: var(--stagger);
+}
+
+.wiki-index__row:nth-child(4n + 2) {
+  --stagger: min(26vw, 24rem);
+}
+
+.wiki-index__row:nth-child(4n + 3) {
+  --stagger: min(10vw, 9rem);
+}
+
+.wiki-index__row:nth-child(4n + 4) {
+  --stagger: min(36vw, 32rem);
+}
+
+.wiki-index__row h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wiki-index__row h3 .play {
+  font-size: 1rem;
+}
+
+.wiki-index__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-s);
+  align-items: start;
+}
+
+.wiki-index__body:has(.wiki-index__picture) {
+  grid-template-columns: minmax(6rem, 13rem) minmax(0, 1fr);
+}
+
+.wiki-index__row:nth-child(even) .wiki-index__body:has(.wiki-index__picture) {
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, 13rem);
+}
+
+.wiki-index__row:nth-child(even) .wiki-index__picture {
+  order: 2;
+}
+
+.wiki-index__picture {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 16rem;
+  padding: 0.35rem;
+  object-fit: contain;
+  object-position: top;
+  background: var(--fg);
+}
+
+.wiki-index__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-width: 60ch;
+}
+
+/* clamped, not cut: the full text stays in the page for search */
+.wiki-index__text p,
+.wiki-index__row > p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+.wiki-index__text ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.wiki-index__text > a {
+  align-self: flex-start;
+}
+
+.wiki-index__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  max-width: 60ch;
+}
+
+.wiki-index__words + .wiki-index__body {
+  margin-block-start: var(--space-xs);
+  margin-inline-start: min(9vw, 8rem);
+}
+
+.wiki-index__words .dictionary__senses {
+  margin-bottom: var(--space-2xs);
+}
+
+@media (max-width: 640px) {
+  .wiki-index__row {
+    --stagger: 0px !important;
+  }
+  .wiki-index__body:has(.wiki-index__picture),
+  .wiki-index__row:nth-child(even) .wiki-index__body:has(.wiki-index__picture) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wiki-index__row:nth-child(even) .wiki-index__picture {
+    order: 0;
+  }
+  .wiki-index__picture {
+    inline-size: auto;
+    max-inline-size: 100%;
+    max-block-size: 12rem;
+  }
+  .wiki-index__words + .wiki-index__body {
+    margin-inline-start: 0;
+  }
+}
+
+.color-page {
+  position: relative;
+}
+
+/* the rail: its middle on the grid's last line, a section's tick this long across it; on the root,
+   as the rail is the body's */
+:root {
+  --rail-x: var(--brand-c);
+  --rail-w: 1.1rem;
+  --rail-tick: 0.4rem;
+}
+
+/* the art and the colophon go over the rail, the brand and the close button over the art */
+.color-page :is(.color-art, .colophon) {
+  position: relative;
+  z-index: 8;
+}
+
+.color-page :is(.color-hero__home, .color-hero__close) {
+  z-index: 9;
+}
+
+/* what the rail follows: the page's own scroll, or the wall's panel a color's page opens in (a
+   fixed rail's nearest scroller would always be the document) */
+:root,
+.wall__page {
+  scroll-timeline: --page block;
+}
+
+/* the ticks' step, a length chapters.js reads in pixels to put a section's tick on one */
+@property --tick {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px; /* a rem wouldn't do: it must not depend on anything */
+}
+
+/* the page in a line of ticks down the right edge, under the close button, its sections named on
+   it; white, and the difference with what's under it, so it shows on every color (chapters.js) */
+.chapters {
+  --tick: 0.75rem;
+  position: fixed;
+  z-index: 7;
+  top: calc(var(--space-xs) + var(--bar-h) + var(--space-s));
+  bottom: var(--space-m);
+  /* its left edge against the grid's last line, the ticks out from it into the margin */
+  right: calc(var(--rail-x) + var(--scrollbar, 0px) - var(--rail-tick));
+  inline-size: var(--rail-tick);
+  color: #fff;
+  /* the tick where the page is, bolder, over the ticks */
+  background:
+    linear-gradient(currentColor, currentColor) 0 -1px / 100% 3px no-repeat,
+    repeating-linear-gradient(currentColor 0 1px, transparent 1px var(--tick));
+  mix-blend-mode: difference;
+  pointer-events: none;
+  clip-path: inset(0 -1rem 100% -20rem);
+  animation:
+    chapters-in 1.4s cubic-bezier(0.2, 0.75, 0, 1) 0.5s forwards,
+    chapters-now steps(var(--ticks, 100), jump-end) both;
+  animation-timeline: auto, --page;
+}
+
+/* from tick to tick with the scroll, as chapters.js puts the sections on them */
+@keyframes chapters-now {
+  from {
+    background-position:
+      0 -1px,
+      0 0;
+  }
+  to {
+    background-position:
+      0 calc(var(--span, 100%) - 1px),
+      0 0;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .chapters {
+    background: repeating-linear-gradient(currentColor 0 1px, transparent 1px var(--tick));
+  }
+}
+
+/* handed over, or come from another color's page: not before the text and the close button */
+.is-arriving .chapters {
+  animation-play-state: paused, running;
+}
+
+/* pointed at along the line, a little either side of it */
+.chapters::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1rem;
+  pointer-events: auto;
+}
+
+@keyframes chapters-in {
+  to {
+    clip-path: inset(-1rem -1rem -1rem -20rem);
+  }
+}
+
+.chapters__list {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* a section's tick, a small one till the rail is pointed at, then wider, out from the line;
+   its name to the left of the line */
+.chapters__list li {
+  --wide: var(--rail-w);
+  position: absolute;
+  top: calc(var(--y, 0px) + 0.5px);
+  right: 100%;
+  display: flex;
+  align-items: center;
+  block-size: 1.5rem;
+  padding-inline-end: 0.5rem;
+  translate: 0 -50%;
+}
+
+.chapters__list li[hidden] {
+  display: none;
+}
+
+.chapters__list li::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  inline-size: var(--rail-tick);
+  block-size: 1px;
+  background: currentColor;
+  translate: 0 -50%;
+  transition: inline-size 0.25s ease;
+  animation: chapters-here linear;
+  animation-timeline: --page;
+  animation-range: var(--from, 0%) var(--to, 0%);
+}
+
+/* a part of a section: its tick small, pointed at too; for now, not on the rail */
+.chapters__list .chapters__sub {
+  --wide: var(--rail-tick);
+  display: none;
+}
+
+/* a part's name: smaller than a section's, as written; the rail's one exception to the type */
+.chapters__sub a {
+  font-size: 0.85em;
+  font-weight: var(--weight-body);
+  text-transform: none;
+}
+
+.chapters:hover li::after,
+.chapters:focus-within li::after {
+  inline-size: var(--wide);
+}
+
+/* the page at a section: its tick bold */
+@keyframes chapters-here {
+  from,
+  to {
+    block-size: 3px;
+  }
+}
+
+.chapters__list a {
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0.5rem 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease calc(var(--i) * 30ms),
+    translate 0.25s ease calc(var(--i) * 30ms);
+}
+
+.chapters:hover a,
+.chapters:focus-within a {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapters {
+    clip-path: none;
+    animation-name: none, chapters-now;
+  }
+}
+
+@media (max-width: 40rem) {
+  .chapters {
+    display: none;
+  }
+}
+
+.neighbors {
+  display: grid;
+  /* 12 cards: 6, 4, 3 or 2 to a row, so the last row is never ragged */
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-m) var(--space-s);
+}
+
+@media (max-width: 1100px) {
+  .neighbors {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .neighbors {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .neighbors {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.neighbors--ramp {
+  grid-template-columns: repeat(11, 1fr);
+  gap: var(--space-xs);
+}
+
+@media (min-width: 1101px) {
+  .neighbors--ramp > .neighbor {
+    transform-origin: bottom;
+  }
+
+  .neighbors--ramp > .neighbor:first-child {
+    transform-origin: bottom left;
+  }
+
+  .neighbors--ramp > .neighbor:last-child {
+    transform-origin: bottom right;
+  }
+
+  .neighbors--ramp > .neighbor:hover,
+  .neighbors--ramp > .neighbor:focus-visible {
+    transform: scale(1.8) rotate(calc(var(--rnd, 0) * 6deg));
+  }
+}
+
+@media (max-width: 1100px) {
+  .neighbors--ramp {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 9rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.5rem var(--gutter) var(--space-xs);
+    scroll-padding-inline: var(--gutter);
+  }
+
+  .neighbors--ramp > .neighbor {
+    scroll-snap-align: start;
+  }
+
+  /* on the grid, a row to scroll still on its lines: each card two columns wide, the grid's gap
+     between them, the first on the first line, each snapping to one */
+  .color-page--detail .neighbors--ramp {
+    --column: calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols));
+    grid-auto-columns: calc(2 * var(--column) + var(--col-gap));
+    gap: var(--col-gap);
+  }
+}
+
+.neighbor {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  z-index: 1;
+  /* leaving hover: z-index 2 while it shrinks back (half of 0.8s), then 1 */
+  transition:
+    transform 0.4s cubic-bezier(0.3, 0.7, 0, 1),
+    z-index 0.8s steps(2, jump-start);
+}
+
+.neighbor .swatchcard {
+  inline-size: 100%;
+  font-size: 20.5cqi; /* the original's 0.205 of the card's width */
+}
+
+/* on white slides the white label would vanish */
+.slide:not(.slide--invert) .neighbor .swatchcard__info {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* in the art, every card's label in the section's own colors */
+.slide.color-art .swatchcard .swatchcard__info {
+  padding-inline: 0;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+.neighbor:hover,
+.neighbor:focus-visible {
+  z-index: 3;
+  transition:
+    transform 0.4s cubic-bezier(0.3, 0.7, 0, 1),
+    z-index 0s;
+  transform: translateY(-0.4rem) rotate(calc(var(--rnd, 0) * 6deg));
+}
+
+.neighbor:focus-visible {
+  outline: var(--line) solid var(--fg);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neighbor {
+    transition: none;
+  }
+}
+
+/* on a wide screen the adopt page's card stays in view while the text scrolls past */
+@media (min-width: 761px) and (orientation: landscape) {
+  .adopt .color-hero__card {
+    position: fixed;
+  }
+}
+
+@media (max-width: 760px), (orientation: portrait) {
+  /* card middle + half its tilted height, then a spacing step */
+  .color-hero {
+    justify-content: flex-end;
+    padding-top: calc(var(--space-l) + 30vw + min(52vw, 18rem) * 0.8 + var(--space-l));
+  }
+  .color-hero__card {
+    top: calc(var(--space-l) + 30vw);
+    transform: translate(-50%, -50%) translate(calc((var(--x, 0.5) - 0.5) * 30vw), 0) rotate(var(--r, 6deg));
+  }
+  .color-hero__card .swatchcard {
+    --card-w: min(52vw, 18rem);
+  }
+  .color-hero .hero__content {
+    max-width: none;
+  }
+}
+
+.swatchcard {
+  --anim-appear-duration: 1100ms;
+  --s-label-height: 1.46em;
+  position: relative;
+  inline-size: 16rem;
+  font-size: 3.28rem; /* the original's 4.1vw at 20vw wide */
+  overflow: hidden;
+}
+
+.swatchcard__upper {
+  position: relative;
+  padding-top: 100%;
+  overflow: hidden;
+}
+
+.swatchcard__swatch {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  transform: translateY(150%);
+  transition: calc(var(--anim-appear-duration) * 0.666) transform cubic-bezier(0.8, 0.3, 0.25, 1.75);
+}
+
+.swatchcard__shade {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  transition: calc(var(--anim-appear-duration) * 0.2) transform ease-in;
+}
+
+.swatchcard__shade:nth-child(1) {
+  background: var(--c-shade0);
+  transition-delay: calc(var(--anim-appear-duration) * 0.06);
+}
+
+.swatchcard__shade:nth-child(2) {
+  background: var(--c-shade1);
+  transition-delay: calc(var(--anim-appear-duration) * 0.03);
+}
+
+.swatchcard__shade:nth-child(3) {
+  background: var(--c-color);
+}
+
+.swatchcard__label {
+  position: relative;
+  z-index: 2;
+  height: var(--s-label-height);
+  margin-top: -1px;
+}
+
+.swatchcard__info {
+  position: absolute;
+  inset: -1px 0 0;
+  display: block;
+  width: 100%;
+  height: 0;
+  overflow: hidden;
+  padding: 0 0.3em;
+  color: var(--ink);
+  background: var(--paper);
+  transition: calc(var(--anim-appear-duration) * 0.2) height cubic-bezier(0.7, 0.3, 0, 1)
+    calc(var(--anim-appear-duration) * 0.15);
+}
+
+.swatchcard__row1,
+.swatchcard__row2 {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(200%);
+  transition:
+    calc(var(--anim-appear-duration) * 0.1) opacity linear,
+    calc(var(--anim-appear-duration) * 0.2) transform cubic-bezier(0.7, 0.3, 0, 1);
+}
+
+.swatchcard__row1 {
+  height: 1.2em;
+  margin-top: 0.45em;
+  font-size: 0.55em;
+  font-weight: 700;
+  line-height: 1.2;
+  transition-delay: calc(var(--anim-appear-duration) * 0.05);
+}
+
+.swatchcard__row2 {
+  height: 1.2em;
+  margin-top: -0.05em;
+  font-size: 0.27em;
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+/* a card's words in the optical size the space paints them at (labels-gl.js: the hex at
+   512 × 0.205 × 0.55 px, the name at × 0.27), so nothing shifts as one hands over to the
+   other; nor tabular figures, which a canvas can't set */
+.swatchcard__row1,
+.wall__label-hex {
+  font-variation-settings: "opsz" 32;
+}
+
+.swatchcard__row2,
+.wall__label-name {
+  font-variation-settings: "opsz" 28.34;
+}
+
+.swatchcard--visible .swatchcard__swatch {
+  transform: translateY(0);
+  transition: calc(var(--anim-appear-duration) * 0.566) transform cubic-bezier(0.8, 0.3, 0.25, 1)
+    var(--anim-appear-delay, 0ms);
+}
+
+.swatchcard--visible .swatchcard__shade {
+  transform: scaleY(1);
+  transition: calc(var(--anim-appear-duration) * 0.666) transform cubic-bezier(0.7, 0.3, 0, 1);
+}
+
+.swatchcard--visible .swatchcard__shade:nth-child(1) {
+  transition-delay: var(--anim-appear-delay, 0ms);
+}
+
+.swatchcard--visible .swatchcard__shade:nth-child(2) {
+  transition-delay: calc(var(--anim-appear-delay, 0ms) + var(--anim-appear-duration) * 0.1);
+}
+
+.swatchcard--visible .swatchcard__shade:nth-child(3) {
+  transition-delay: calc(var(--anim-appear-delay, 0ms) + var(--anim-appear-duration) * 0.2);
+}
+
+.swatchcard--visible .swatchcard__info {
+  height: var(--s-label-height);
+  transition: calc(var(--anim-appear-duration) * 0.6) height cubic-bezier(0.7, 0.3, 0, 1) var(--anim-appear-delay, 0ms);
+}
+
+.swatchcard--visible .swatchcard__row1,
+.swatchcard--visible .swatchcard__row2 {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    calc(var(--anim-appear-duration) * 0.05) opacity linear var(--anim-appear-delay, 0ms),
+    calc(var(--anim-appear-duration) * 0.7) transform cubic-bezier(0.8, 0.3, 0.25, 1) var(--anim-appear-delay, 0ms);
+}
+
+.swatchcard--visible .swatchcard__row2 {
+  transition-delay:
+    calc(var(--anim-appear-delay, 0ms) + var(--anim-appear-duration) * 0.15),
+    calc(var(--anim-appear-delay, 0ms) + var(--anim-appear-duration) * 0.15);
+}
+
+/* an adopted color, 10+: a holo card that follows the pointer, or sways on its own */
+/* every color's card leans towards the pointer, or with the phone */
+.swatchcard--tilt {
+  --rx: 0deg;
+  --ry: 0deg;
+  transform: perspective(70em) rotateX(var(--ry)) rotateY(var(--rx));
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0, 1);
+  /* a finger tilts it sideways; up and down still scrolls */
+  touch-action: pan-y;
+}
+
+.swatchcard--tilt.is-tilting {
+  transition: transform 0.12s ease-out;
+}
+
+.swatchcard--holo {
+  --mx: 50%;
+  --my: 50%;
+  --shine: 0.55;
+  --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='1' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 22 -18.5'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23s)'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+  z-index: 1;
+  box-shadow: 0 1.4rem 3rem -1rem rgb(0 0 0 / 0.45);
+}
+
+.holo-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.holo-spark {
+  position: absolute;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+
+.swatchcard--holo::before,
+.swatchcard--holo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* bands of light at an angle, a second set across them, and grain */
+.swatchcard--holo::before {
+  background-image:
+    var(--grain),
+    repeating-linear-gradient(
+      -24deg,
+      hsl(2 100% 73%) 0%,
+      hsl(52 100% 69%) 5%,
+      hsl(98 100% 70%) 10%,
+      hsl(176 100% 72%) 15%,
+      hsl(228 100% 74%) 20%,
+      hsl(286 100% 73%) 25%,
+      hsl(2 100% 73%) 30%
+    ),
+    repeating-linear-gradient(
+      128deg,
+      hsl(228 50% 12%) 0%,
+      hsl(190 22% 62%) 3.5%,
+      hsl(185 32% 70%) 4.4%,
+      hsl(190 22% 62%) 5.4%,
+      hsl(228 50% 12%) 9.5%,
+      hsl(228 50% 12%) 12%
+    );
+  background-blend-mode: screen, hue, hard-light;
+  background-size:
+    18em,
+    200% 640%,
+    320% 320%;
+  background-position:
+    center,
+    0% var(--fy),
+    var(--fx) var(--fy);
+  filter: brightness(0.85) contrast(2.6) saturate(0.6);
+  mix-blend-mode: color-dodge;
+  opacity: 0;
+}
+
+.swatchcard--holo {
+  --fx: var(--mx);
+  --fy: var(--my);
+}
+
+/* four more kinds of foil, all built like the prism: mostly dark, so the
+   color stays itself, with narrow streaks where the light catches */
+/* the classic holo: hue-stepped bars, a rainbow racing across them,
+   wide glints at two speeds and a round glare */
+.swatchcard--holo[data-shine="classic"]::before {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      hsl(0 70% 50%) 0px 2px,
+      #000 2px 4px,
+      hsl(21 70% 50%) 4px 6px,
+      #000 6px 8px,
+      hsl(42 70% 50%) 8px 10px,
+      #000 10px 12px,
+      hsl(63 70% 50%) 12px 14px,
+      #000 14px 16px,
+      hsl(84 70% 50%) 16px 18px,
+      #000 18px 20px,
+      hsl(105 70% 50%) 20px 22px,
+      #000 22px 24px,
+      hsl(126 70% 50%) 24px 26px,
+      #000 26px 28px,
+      hsl(147 70% 50%) 28px 30px,
+      #000 30px 32px,
+      hsl(168 70% 50%) 32px 34px,
+      #000 34px 36px,
+      hsl(189 70% 50%) 36px 38px,
+      #000 38px 40px,
+      hsl(210 70% 50%) 40px 42px,
+      #000 42px 44px,
+      hsl(231 70% 50%) 44px 46px,
+      #000 46px 48px,
+      hsl(252 70% 50%) 48px 50px,
+      #000 50px 52px,
+      hsl(273 70% 50%) 52px 54px,
+      #000 54px 56px,
+      hsl(294 70% 50%) 56px 58px,
+      #000 58px 60px,
+      hsl(315 70% 50%) 60px 62px,
+      #000 62px 64px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      hsl(286 85% 56%),
+      hsl(193 90% 48%),
+      hsl(150 80% 52%),
+      hsl(57 88% 50%),
+      hsl(332 94% 51%),
+      hsl(286 85% 56%)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(10 10 10) 0 48px,
+      rgb(255 255 255 / 0.6) 72px,
+      rgb(10 10 10) 84px,
+      rgb(255 255 255 / 0.6) 96px,
+      rgb(10 10 10) 120px,
+      rgb(10 10 10) 288px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(10 10 10) 0 48px,
+      rgb(255 255 255 / 0.6) 72px,
+      rgb(10 10 10) 84px,
+      rgb(255 255 255 / 0.6) 96px,
+      rgb(10 10 10) 120px,
+      rgb(10 10 10) 216px
+    ),
+    radial-gradient(
+      farthest-corner circle at var(--mx) var(--my),
+      rgb(230 230 230 / 0.85) 0%,
+      rgb(200 200 200 / 0.1) 25%,
+      rgb(0 0 0) 90%
+    );
+  background-blend-mode: soft-light, soft-light, screen, overlay;
+  background-size:
+    100% 100%,
+    200% 200%,
+    237% 237%,
+    195% 195%,
+    120% 120%;
+  background-position:
+    center,
+    calc((50% - var(--fx)) * 25 + 50%) center,
+    calc(var(--fx) * -1.2) var(--fy),
+    var(--fx) var(--fy),
+    center;
+  filter: brightness(calc((var(--tilt, 0) + 0.7) * 0.7)) contrast(3.2) saturate(0.66);
+}
+
+.swatchcard--holo[data-shine="galaxy"]::before {
+  background-image:
+    var(--stars),
+    repeating-linear-gradient(
+      -24deg,
+      hsl(250 90% 70%) 0%,
+      hsl(285 90% 72%) 8%,
+      hsl(320 90% 72%) 16%,
+      hsl(200 90% 66%) 24%,
+      hsl(250 90% 70%) 32%
+    ),
+    repeating-linear-gradient(
+      128deg,
+      hsl(240 55% 8%) 0%,
+      hsl(260 30% 56%) 3.5%,
+      hsl(270 40% 70%) 4.4%,
+      hsl(260 30% 56%) 5.4%,
+      hsl(240 55% 8%) 9.5%,
+      hsl(240 55% 8%) 12%
+    );
+  background-size:
+    11em,
+    200% 640%,
+    320% 320%;
+}
+
+/* radiant: crossed bars of grey that cut the light into a sparkle, over a pastel rainbow */
+/* each layer's tile big enough that, however far the card turns, it never shows its edge:
+   positions stay within 0–100%, sizes and stops scaled so the light moves and looks as before */
+.swatchcard--holo[data-shine="radiant"]::before {
+  --bar: calc(0.9% * 2.1 / 2.65);
+  --hue: calc(4 / 8.5);
+  background-image:
+    repeating-linear-gradient(
+      55deg,
+      hsl(2 100% 81%) 0%,
+      hsl(207 100% 67%) calc(9% * var(--hue)),
+      hsl(30 100% 79%) calc(18% * var(--hue)),
+      hsl(160 100% 75%) calc(27% * var(--hue)),
+      hsl(310 95% 83%) calc(36% * var(--hue)),
+      hsl(190 100% 79%) calc(45% * var(--hue)),
+      hsl(2 100% 81%) calc(54% * var(--hue))
+    ),
+    repeating-linear-gradient(
+      45deg,
+      hsl(0 0% 8%) calc(var(--bar) * 0) calc(var(--bar) * 1),
+      hsl(0 0% 12%) calc(var(--bar) * 1) calc(var(--bar) * 2),
+      hsl(0 0% 30%) calc(var(--bar) * 2) calc(var(--bar) * 3),
+      hsl(0 0% 52%) calc(var(--bar) * 3) calc(var(--bar) * 4),
+      hsl(0 0% 68%) calc(var(--bar) * 4) calc(var(--bar) * 5),
+      hsl(0 0% 52%) calc(var(--bar) * 5) calc(var(--bar) * 6),
+      hsl(0 0% 30%) calc(var(--bar) * 6) calc(var(--bar) * 7),
+      hsl(0 0% 12%) calc(var(--bar) * 7) calc(var(--bar) * 8),
+      hsl(0 0% 8%) calc(var(--bar) * 8) calc(var(--bar) * 9),
+      hsl(0 0% 6%) calc(var(--bar) * 9) calc(var(--bar) * 10)
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      hsl(0 0% 8%) calc(var(--bar) * 0) calc(var(--bar) * 1),
+      hsl(0 0% 12%) calc(var(--bar) * 1) calc(var(--bar) * 2),
+      hsl(0 0% 30%) calc(var(--bar) * 2) calc(var(--bar) * 3),
+      hsl(0 0% 52%) calc(var(--bar) * 3) calc(var(--bar) * 4),
+      hsl(0 0% 68%) calc(var(--bar) * 4) calc(var(--bar) * 5),
+      hsl(0 0% 52%) calc(var(--bar) * 5) calc(var(--bar) * 6),
+      hsl(0 0% 30%) calc(var(--bar) * 6) calc(var(--bar) * 7),
+      hsl(0 0% 12%) calc(var(--bar) * 7) calc(var(--bar) * 8),
+      hsl(0 0% 8%) calc(var(--bar) * 8) calc(var(--bar) * 9),
+      hsl(0 0% 6%) calc(var(--bar) * 9) calc(var(--bar) * 10)
+    );
+  background-blend-mode: color, darken;
+  background-size:
+    850% 850%,
+    265% 265%,
+    265% 265%;
+  background-position:
+    calc(100% - var(--fx)) calc(100% - var(--fy)),
+    var(--fx) var(--fy),
+    var(--fx) var(--fy);
+  filter: brightness(0.85) contrast(2.4) saturate(1.3);
+}
+
+/* faint face on, it sparkles as the card turns */
+.swatchcard--holo[data-shine="radiant"].swatchcard--visible::before,
+.swatchcard--holo[data-shine="radiant"][data-tone].swatchcard--visible::before {
+  opacity: var(--shine);
+}
+
+/* nova: fine rainbow rays fanning out from where the light falls, clear at its very center
+   and fading away from it, the rainbow turning with the card */
+.swatchcard--holo[data-shine="nova"]::before {
+  background-image:
+    radial-gradient(circle at var(--fx) var(--fy), #000 0%, #000 4%, #fff 24%, #b0b0b0 42%, #000 88%),
+    repeating-conic-gradient(
+      from 0deg at var(--fx) var(--fy),
+      hsl(0 0% 8%) 0deg 2.4deg,
+      hsl(0 0% 40%) 3deg,
+      hsl(0 0% 78%) 3.5deg,
+      hsl(0 0% 40%) 4deg,
+      hsl(0 0% 8%) 4.6deg 6deg
+    ),
+    conic-gradient(
+      from calc(var(--rx, 0deg) * 6 + var(--ry, 0deg) * 4) at var(--fx) var(--fy),
+      hsl(2 100% 73%),
+      hsl(52 100% 69%),
+      hsl(140 100% 70%),
+      hsl(200 100% 72%),
+      hsl(262 100% 76%),
+      hsl(320 100% 74%),
+      hsl(2 100% 73%)
+    );
+  background-blend-mode: multiply, hard-light;
+  background-size: 100% 100%;
+  filter: brightness(1) contrast(2.1) saturate(1.2);
+}
+
+/* barely a rainbow: a fine printed texture, a faint pastel wash and a strong shine */
+.swatchcard--holo[data-shine="aurora"]::before {
+  background-image:
+    repeating-linear-gradient(35deg, rgb(255 255 255 / 0.16) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-55deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 3px), var(--grain),
+    repeating-linear-gradient(
+      -20deg,
+      hsl(282 50% 61% / 0.75) 0%,
+      hsl(2 70% 59% / 0.75) 4.5%,
+      hsl(52 70% 54% / 0.75) 9%,
+      hsl(95 55% 52% / 0.75) 13.5%,
+      hsl(176 45% 50% / 0.75) 18%,
+      hsl(228 100% 76% / 0.75) 22.5%,
+      hsl(282 50% 61% / 0.75) 27%
+    );
+  background-blend-mode: normal, normal, soft-light;
+  background-size:
+    auto,
+    auto,
+    18em,
+    210% 420%;
+  background-position:
+    0 0,
+    0 0,
+    center,
+    0% var(--fy);
+  filter: brightness(0.6) contrast(1.8) saturate(1);
+}
+
+/* gold, after the secret rares: golden light in bands over brushed metal, brighter as the card
+   turns. The metal is drawn here, stretched noise, not loaded */
+.swatchcard--holo[data-shine="gold"]::before {
+  background-image:
+    repeating-linear-gradient(
+      110deg,
+      rgb(89 46 80 / 0.5) 0%,
+      hsl(39 37% 60%) 2.5%,
+      rgb(216 183 92) 5%,
+      hsl(39 37% 60%) 7.5%,
+      rgb(14 21 46 / 0.5) 10%,
+      rgb(14 21 46 / 0.5) 15%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .9' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.6' intercept='-.15'/%3E%3CfeFuncG type='linear' slope='1.6' intercept='-.15'/%3E%3CfeFuncB type='linear' slope='1.6' intercept='-.15'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23m)'/%3E%3C/svg%3E");
+  background-blend-mode: darken;
+  background-size:
+    600% 600%,
+    9em;
+  background-position:
+    var(--fx) var(--fy),
+    center;
+  filter: brightness(calc(var(--tilt, 0) * 0.4 + 0.7)) contrast(2.6) saturate(0.66);
+}
+
+/* a tick quieter than the others: gold is loud by nature */
+.swatchcard--holo[data-shine="gold"].swatchcard--visible::before {
+  opacity: calc(var(--shine) * 0.72);
+}
+
+/* glitter, after the rainbow secret rares: a rainbow and bands of pastel crossing it, over
+   glitter of every color, fine and coarse. The glitter is drawn here, noise thresholded per
+   channel, not loaded */
+.swatchcard--holo[data-shine="glitter"]::before {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='9 0 0 0 -5.75 0 9 0 0 -5.75 0 0 9 0 -5.75 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='1' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='9 0 0 0 -7 0 9 0 0 -7 0 0 9 0 -7 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='340' height='340' filter='url(%23g)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      -20deg,
+      rgb(253 71 65) 7%,
+      rgb(255 243 151) 14%,
+      rgb(168 255 95) 21%,
+      rgb(131 255 247) 28%,
+      rgb(75 198 255) 35%,
+      rgb(255 73 246) 42%,
+      rgb(255 56 49) 49%
+    ),
+    repeating-linear-gradient(
+      130deg,
+      rgb(89 46 80 / 0.5) 0%,
+      hsl(118 43% 76%) 2.5%,
+      rgb(223 96 202) 5%,
+      hsl(180 57% 56%) 7.5%,
+      rgb(14 21 46 / 0.5) 10%,
+      rgb(14 21 46 / 0.5) 15%
+    );
+  background-blend-mode: lighten, color-burn, soft-light;
+  background-size:
+    8em,
+    13em,
+    500% 500%,
+    1000% 1000%;
+  background-position:
+    center,
+    center,
+    0% var(--fy),
+    var(--fx) var(--fy);
+  filter: brightness(calc(var(--tilt, 0) * 0.25 + 0.66)) contrast(2) saturate(0.95);
+}
+
+.swatchcard--holo[data-shine="aurora"].swatchcard--visible::before {
+  opacity: calc(var(--shine) * 0.4);
+}
+
+.swatchcard--holo[data-shine="aurora"].swatchcard--visible::after {
+  opacity: calc(var(--shine) * 1.4);
+}
+
+/* dodging white or black changes nothing: on the lightest colors the foil
+   prints its streaks in, on the darkest it shines them on */
+.swatchcard--holo[data-tone="light"]:not([data-shine="aurora"])::before {
+  filter: invert(1) hue-rotate(180deg) brightness(1.08) contrast(1.5) saturate(1.1);
+  mix-blend-mode: multiply;
+}
+
+.swatchcard--holo[data-tone="dark"]::before {
+  mix-blend-mode: screen;
+}
+
+.swatchcard--holo[data-tone="light"]:not([data-shine="aurora"]).swatchcard--visible::before {
+  opacity: calc(var(--shine) * 0.55);
+}
+
+.swatchcard--holo[data-tone="dark"]:not([data-shine="aurora"]).swatchcard--visible::before {
+  opacity: calc(var(--shine) * 0.7);
+}
+
+/* where the light catches */
+.swatchcard--holo::after {
+  background: radial-gradient(
+    farthest-corner circle at var(--mx) var(--my),
+    rgb(255 255 255 / 0.55) 0%,
+    rgb(255 255 255 / 0.12) 28%,
+    rgb(0 0 0 / 0.28) 90%
+  );
+  mix-blend-mode: overlay;
+  opacity: 0;
+}
+
+/* the parrot stamped in the same foil, its bands running the other way:
+   faint face on, bright when tilted */
+/* the foil comes in last, once the card has built up, then follows the light */
+.swatchcard--holo.swatchcard--visible::before,
+.swatchcard--holo.swatchcard--visible::after {
+  opacity: var(--shine);
+  animation: holo-in 0.7s ease calc(var(--anim-appear-duration) * 0.85) backwards;
+}
+
+@keyframes holo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatchcard--tilt {
+    transform: none;
+  }
+}
+
+.swatchcard--reset,
+.swatchcard--reset * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatchcard * {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+html:has(.wall-page) {
+  background: var(--ink);
+}
+
+/* behind the sections, as the hero: browsers tint their bar with it (Safari) */
+body:has(> .color-page) {
+  background: var(--ink);
+}
+
+/* no scrollbar while arriving: it would narrow the page and shift the card */
+html.is-arriving:not(.is-passed-on) {
+  overflow: hidden;
+}
+
+.wall-page {
+  --fg: var(--paper);
+  --bg: var(--ink);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* the white search and its results read ink on paper again, their selection with them */
+.wall__search,
+.wall__results {
+  --fg: var(--ink);
+  --bg: var(--paper);
+}
+
+.wall {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* the brand under the space, the cards going over it; over a color's page opened on it again */
+.brand.wall__brand {
+  z-index: -1;
+}
+
+.wall:has(.wall__page:not(.is-leaving)) .brand.wall__brand {
+  z-index: 8;
+}
+
+/* the color page carries its own close: the brand would be a second way home, over it */
+.wall:has(.wall__page:not(.is-leaving)) .brand.wall__brand,
+.wall:has(.wall__page:not(.is-leaving)) .brand.wall__brand-hit {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* over the space, where the brand under it can't be pointed at: its clone, unseen, takes the
+   click and the pointer, the brand moving as it would (wall.js) */
+.brand.wall__brand-hit {
+  z-index: 4;
+  color: transparent;
+  background: transparent;
+  transition:
+    color 0.25s ease,
+    background 0.25s ease,
+    translate 0.55s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+/* the parrot in front ringed in the page's color, so it stands clear of the cards behind */
+.wall__brand-hit .brand__logo,
+.is-pixel .wall__brand-hit::before {
+  --ring: var(--bg);
+  filter: drop-shadow(1.5px 0 0 var(--ring)) drop-shadow(-1.5px 0 0 var(--ring)) drop-shadow(0 1.5px 0 var(--ring))
+    drop-shadow(0 -1.5px 0 var(--ring));
+}
+
+/* the parrot always over the cards; pointed at, its pill and name fade in with it */
+.brand.wall__brand-hit:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* the wall's brand is the parrot alone: a square the height of a pill, with no name beside it */
+.wall :is(.brand.wall__brand, .brand.wall__brand-hit) {
+  inline-size: var(--pill-h);
+  justify-content: center;
+  padding: 0;
+}
+
+/* on a page with the close, the brand folds to the parrot alone, a square the close's size, its
+   inner edge on the grid's first line as the close's is on the last: folding, the name fades and
+   then the mask closes (unseen as a page arrives, black on its black intro); pointed at, the mask
+   opens and the name fades in. Over the wall as the page opens, on a page of its own as it loads */
+@media (min-width: 40.01rem) {
+  .brand.color-hero__home,
+  .wall:has(> .wall__page:not(.is-leaving)) :is(.wall__brand, .wall__brand-hit) {
+    left: calc(var(--brand-c) - var(--pill-h));
+  }
+
+  /* open, a mask still, a little wider than the brand (its focus ring), for the fold to run from */
+  .brand.color-hero__home,
+  .wall :is(.wall__brand, .wall__brand-hit) {
+    clip-path: inset(-0.5rem);
+    transition:
+      clip-path 0.3s cubic-bezier(0.7, 0.3, 0, 1),
+      padding 0.3s cubic-bezier(0.7, 0.3, 0, 1),
+      color 0.25s ease,
+      background 0.25s ease,
+      translate 0.55s cubic-bezier(0.3, 0.7, 0, 1),
+      opacity 0.35s ease;
+  }
+
+  .brand.color-hero__home > span,
+  .wall .wall__brand > span {
+    transition: opacity 0.3s ease 0.2s;
+  }
+
+  .brand.color-hero__home:not(:hover, :focus-visible),
+  .wall:has(> .wall__page:not(.is-leaving)) :is(.wall__brand, .wall__brand-hit):not(:hover, :focus-visible) {
+    padding-inline-start: calc((var(--pill-h) - var(--brand-logo-w)) / 2);
+    clip-path: inset(0 calc(100% - var(--pill-h)) 0 0);
+    transition:
+      clip-path 0.3s cubic-bezier(0.7, 0.3, 0, 1) 0.2s,
+      padding 0.3s cubic-bezier(0.7, 0.3, 0, 1) 0.2s,
+      color 0.25s ease,
+      background 0.25s ease,
+      translate 0.55s cubic-bezier(0.3, 0.7, 0, 1),
+      opacity 0.35s ease;
+  }
+
+  .brand.color-hero__home:not(:hover, :focus-visible) > span,
+  .wall:has(> .wall__page:not(.is-leaving)) .wall__brand:not(:hover, :focus-visible) > span {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+
+  @starting-style {
+    .brand.color-hero__home:not(:hover, :focus-visible) {
+      padding-inline-start: var(--brand-pad);
+      clip-path: inset(-0.5rem);
+    }
+
+    .brand.color-hero__home:not(:hover, :focus-visible) > span {
+      opacity: 1;
+    }
+  }
+}
+
+@media (min-width: 40.01rem) and (prefers-reduced-motion: reduce) {
+  .brand.color-hero__home,
+  .wall :is(.wall__brand, .wall__brand-hit),
+  .brand.color-hero__home > span,
+  .wall .wall__brand > span {
+    transition: none;
+  }
+}
+
+.wall__canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.wall.is-dragging .wall__canvas {
+  cursor: grabbing;
+}
+
+.wall__labels,
+.wall__mark,
+.wall__tip {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+}
+
+.wall__labels {
+  z-index: 1;
+  isolation: isolate;
+}
+
+.wall__label {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0.3em;
+  color: var(--ink);
+  will-change: transform;
+}
+
+/* keep in step with .swatchcard__row1 / __row2 */
+.wall__label-hex,
+.wall__label-name {
+  display: block;
+  height: 1.2em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.wall__label-hex {
+  margin-top: 0.45em;
+  font-size: 0.55em;
+  font-weight: 700;
+}
+
+/* the word the canvas draws in grey in front of the digits: the same on a card drawn here.
+   Its size, weight and gap mirror labels-gl.js: 0.66 of the digits, 400, a gap of 0.34 of the
+   digits — which in em of this 0.66em caption is 0.34 / 0.66 = 0.515em, not 0.34em */
+.wall__label-tag {
+  margin-right: 0.515em;
+  color: #6c6c6c;
+  font-size: 0.66em;
+  font-style: normal;
+  font-weight: 400;
+  /* the canvas cannot track, so the caption does not either: the label's own -0.005em would
+     make the wall's word 0.09px narrower than the same word on a card */
+  letter-spacing: normal;
+}
+
+.wall__label-name {
+  margin-top: -0.05em;
+  font-size: 0.27em;
+  font-weight: 300;
+}
+
+/* the edge keeps a white dot visible */
+.wall__tip-dot {
+  flex: none;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.wall__label[hidden],
+.wall__mark[hidden],
+.wall__tip[hidden] {
+  display: none;
+}
+
+.wall__mark {
+  outline: 3px solid var(--paper);
+  outline-offset: 5px;
+}
+
+.wall__tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 1.1rem 0 0 0.9rem;
+  padding: var(--tab-pad) var(--tab-pad-x);
+  color: var(--ink);
+  background: var(--paper);
+  /* the name as the cards set it */
+  font-family: var(--font);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  font-variant-numeric: normal;
+  white-space: nowrap;
+}
+
+.wall__dock,
+.wall__zoom {
+  z-index: 2;
+}
+
+/* above the model picker, so search results open over it */
+.wall__find {
+  z-index: 3;
+}
+
+.wall__bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, var(--dock-w, 26rem)) 1fr;
+  /* the bar's height, which the brand and the close button center on, whatever's in it */
+  grid-template-rows: var(--bar-h);
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  pointer-events: none;
+}
+
+.wall__bar > * {
+  pointer-events: auto;
+}
+
+.wall__burger {
+  display: none;
+}
+
+/* the bar's right end: the square that takes a colour off the screen, then the ? that opens the
+   settings page, with the gap the brand's pill and the square had */
+.wall__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  grid-column: 3;
+  justify-self: end;
+  /* over the dock (90): the panel is the top layer */
+  position: relative;
+  z-index: 95;
+}
+
+/* the corner stays over an open card in either shape of the bar: at narrow widths the nav is
+   display: contents, so its buttons are the bar's grid items and the nav's own z-index does
+   not reach them; the import card sits at 94 */
+.wall__nav > * {
+  z-index: 96;
+}
+
+.wall__help {
+  display: grid;
+  place-items: center;
+  inline-size: 2.4rem;
+  block-size: var(--pill-h);
+  padding: 0;
+  border: 0;
+  color: var(--paper);
+  background: var(--ink);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.wall__help svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.wall__help:hover,
+.wall__help:focus-visible,
+.wall__help[aria-expanded="true"] {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.wall__find {
+  position: relative;
+  isolation: isolate;
+
+  grid-column: 2;
+}
+
+/* the settings page hides the wall's bars (wall-bars.js) */
+html.is-search-off .wall__find,
+html.is-colorspace-off .wall__dock {
+  display: none;
+}
+
+.brand {
+  --brand-h: var(--pill-h);
+  position: fixed;
+  z-index: 8;
+  top: var(--pill-top);
+  left: var(--brand-x);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brand-gap);
+  block-size: var(--brand-h);
+  padding: 0 0.85rem 0 var(--brand-pad);
+  color: var(--paper);
+  background: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text-base);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none;
+  transition:
+    translate 0.55s cubic-bezier(0.3, 0.7, 0, 1),
+    opacity 0.35s ease;
+}
+
+/* lifted a hair: the heavy head makes true center read low */
+.brand__logo {
+  inline-size: var(--brand-logo-w);
+  block-size: auto;
+  aspect-ratio: 130 / 158;
+  overflow: visible;
+  translate: 0 -0.08rem;
+}
+
+/* origins in the SVG's own units: head top for crest, mouth corner for beak */
+.brand__crest,
+.brand__beak {
+  transform-box: view-box;
+  transition: transform 0.5s cubic-bezier(0.34, 1.8, 0.5, 1);
+}
+
+.brand__crest {
+  transform-origin: 108px 104px;
+}
+
+.brand__crest--2 {
+  transition-delay: 0.03s;
+}
+
+.brand__crest--3 {
+  transition-delay: 0.06s;
+}
+
+.brand__crest--4 {
+  transition-delay: 0.09s;
+}
+
+.brand__beak {
+  transform-origin: 112px 128px;
+}
+
+:is(.brand:hover, .brand:focus-visible, .wall:has(.wall__brand-hit:hover) .wall__brand) .brand__crest--1 {
+  transform: rotate(-22deg);
+}
+
+:is(.brand:hover, .brand:focus-visible, .wall:has(.wall__brand-hit:hover) .wall__brand) .brand__crest--2 {
+  transform: rotate(-14deg);
+}
+
+:is(.brand:hover, .brand:focus-visible, .wall:has(.wall__brand-hit:hover) .wall__brand) .brand__crest--3 {
+  transform: rotate(-6deg);
+}
+
+:is(.brand:hover, .brand:focus-visible, .wall:has(.wall__brand-hit:hover) .wall__brand) .brand__crest--4 {
+  transform: rotate(9deg);
+}
+
+:is(.brand:hover, .brand:focus-visible, .wall:has(.wall__brand-hit:hover) .wall__brand) .brand__beak--top {
+  transform: rotate(-16deg);
+}
+
+:is(.brand:hover, .brand:focus-visible, .wall:has(.wall__brand-hit:hover) .wall__brand) .brand__beak--bottom {
+  transform: rotate(24deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand__crest,
+  .brand__beak {
+    transition: none;
+  }
+}
+
+.brand:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
+
+/* clip, unlike hidden, lets the pile hang into the next slide */
+.color-page {
+  overflow-x: clip;
+}
+
+.wall__page {
+  overflow-x: hidden;
+}
+
+.color-root,
+.wall__page {
+  scrollbar-color: var(--page-color, var(--fg)) transparent;
+}
+
+.wall__page .color-hero__home {
+  display: none;
+}
+
+.wall__picker {
+  position: absolute;
+  inset: 50% auto auto var(--pill-inset);
+  z-index: 1;
+  inline-size: calc(var(--pill-h) - 2 * var(--pill-inset));
+  block-size: calc(var(--pill-h) - 2 * var(--pill-inset));
+  overflow: hidden;
+  translate: 0 -50%;
+  cursor: pointer;
+  /* even steps of hue at one lightness and chroma, so no slice looks brighter than the next */
+  --l: 70%;
+  --c: 0.3;
+  background: conic-gradient(
+    from var(--turn),
+    oklch(var(--l) var(--c) 0) 0deg 30deg,
+    oklch(var(--l) var(--c) 30) 30deg 60deg,
+    oklch(var(--l) var(--c) 60) 60deg 90deg,
+    oklch(var(--l) var(--c) 90) 90deg 120deg,
+    oklch(var(--l) var(--c) 120) 120deg 150deg,
+    oklch(var(--l) var(--c) 150) 150deg 180deg,
+    oklch(var(--l) var(--c) 180) 180deg 210deg,
+    oklch(var(--l) var(--c) 210) 210deg 240deg,
+    oklch(var(--l) var(--c) 240) 240deg 270deg,
+    oklch(var(--l) var(--c) 270) 270deg 300deg,
+    oklch(var(--l) var(--c) 300) 300deg 330deg,
+    oklch(var(--l) var(--c) 330) 330deg 360deg
+  );
+}
+
+.wall__picker {
+  box-shadow: inset 0 0 0 2px #000;
+  animation: wheel 20s linear infinite;
+}
+
+/* the hues turn, not the picker */
+@property --turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes wheel {
+  to {
+    --turn: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall__picker {
+    animation: none;
+  }
+}
+
+.wall__picker input {
+  position: absolute;
+  inset: -0.5rem;
+  inline-size: calc(100% + 1rem);
+  block-size: calc(100% + 1rem);
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.wall__picker:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* as tall as the tabs, its text as theirs */
+.wall__search {
+  block-size: var(--pill-h);
+  inline-size: 100%;
+  padding-block: 0;
+  padding-inline: calc(var(--pill-h) - var(--pill-inset) + 0.5rem);
+  border: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: inherit;
+  font-family: var(--font-mono, inherit);
+  font-size: var(--text-xs);
+}
+
+/* a field under 16px makes a phone zoom in on it */
+@media (pointer: coarse) {
+  .wall__search {
+    font-size: max(var(--text-xs), 16px);
+  }
+}
+
+/* hides the native blue clear button; Escape clears */
+.wall__search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* a dice while there's nothing to clear, an × once there is: the face undraws, the arms grow
+   out of the middle pip, and each corner pip is gone as an arm reaches it; back, the other way */
+/* the color's mirror at the other end: as big, as far in */
+.wall__clear {
+  position: absolute;
+  inset: 50% var(--pill-inset) auto auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--pill-h) - 2 * var(--pill-inset));
+  block-size: calc(var(--pill-h) - 2 * var(--pill-inset));
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  translate: 0 -50%;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+/* the screen's pipette: the square at the bar's right end, white on the bar's ink, inverting
+   under the pointer the way the ? beside it does. It sits in the bar, so a colour's own page
+   (fixed, z 5) covers it as it covers the rest of the bar's furniture */
+.wall__pipette,
+.wall__online {
+  display: grid;
+  place-items: center;
+  inline-size: var(--pill-h);
+  block-size: var(--pill-h);
+  padding: 0;
+  border: 0;
+  color: var(--paper);
+  background: var(--ink);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.wall__pipette:hover,
+.wall__pipette:focus-visible,
+.wall__online:hover,
+.wall__online:focus-visible {
+  color: var(--ink);
+  background: var(--paper);
+  outline: none;
+}
+
+/* the dropper is drawn as a shape, the way the built-in picker draws it: no stroke to thin out on
+   a small square */
+.wall__pipette svg,
+.wall__online svg {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  overflow: visible;
+  fill: currentColor;
+  stroke: none;
+}
+
+/* online on: the button turned over; while a page loads: its lines blue */
+.wall__online.is-on {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.wall__online.is-loading {
+  color: #4c9aff;
+}
+
+/* a button the code put away (online on, or no screen to read in a browser) goes, though
+   its display would keep it */:is(.wall__pipette, .wall__online)[hidden] {
+  display: none;
+}
+
+/* the foil goes and comes over a third of a second, not in a blink */
+.swatchcard--holo::before,
+.swatchcard--holo::after,
+.swatchcard--holo .holo-sparks {
+  transition: opacity 0.3s ease;
+}
+
+.swatchcard--holo.is-holo-out::before,
+.swatchcard--holo.is-holo-out::after,
+.swatchcard--holo.is-holo-out .holo-sparks {
+  opacity: 0 !important;
+}
+
+/* a picture the online mode keeps off: elsewhere it goes, so the color under it shows */
+img.is-media-off {
+  display: none !important;
+}
+
+/* in the wiki block its place stays, tinted from the page's own colors, with a small picture
+   sign and no text */
+[data-wiki] img.is-media-off {
+  display: block !important;
+  min-inline-size: 3rem;
+  min-block-size: 2rem;
+  background-color: color-mix(in oklab, var(--media-tint, #8a8a8a) 65%, #000);
+  background-image:
+    linear-gradient(
+      135deg,
+      rgb(255 255 255 / 0.12) 25%,
+      transparent 25% 50%,
+      rgb(255 255 255 / 0.12) 50% 75%,
+      transparent 75%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='1.5'/%3E%3Ccircle cx='9' cy='10' r='1.5'/%3E%3Cpath d='m4.5 17 5-5 3.5 3.5 2.5-2.5 4 4'/%3E%3C/svg%3E");
+  background-size:
+    22px 22px,
+    2rem 2rem;
+  background-position:
+    0 0,
+    center;
+  background-repeat: repeat, no-repeat;
+  object-fit: cover;
+}
+
+/* the palette left of the pipette: white on the bar's ink, inverting under the pointer as the
+   pipette does. It flies in from beyond the screen's top edge once there are pinned colours, and a
+   big cross runs through it while they are put away. Hidden, it keeps its place, so the pipette
+   never shifts */
+.wall__palette {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--pill-h);
+  block-size: var(--pill-h);
+  padding: 0;
+  border: 0;
+  color: var(--paper);
+  background: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  translate: 0 calc(-1 * (var(--pill-h) + 2rem));
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    opacity 0.3s ease,
+    translate 0.5s cubic-bezier(0.3, 0.7, 0, 1),
+    visibility 0s linear 0.3s;
+}
+
+/* there are pinned colours (dock.js marks the body), so the icon stays even while the palette
+   itself is put away - it is the only way back */
+body.has-pins .wall__palette {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    opacity 0.35s ease 0.1s,
+    translate 0.55s cubic-bezier(0.3, 0.7, 0, 1) 0.1s,
+    visibility 0s;
+}
+
+.wall__palette:hover,
+.wall__palette:focus-visible {
+  color: var(--ink);
+  background: var(--paper);
+  outline: none;
+}
+
+.wall__palette svg {
+  display: block;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  overflow: visible;
+}
+
+/* the big cross through the palette: there while the pinned colours are away */
+.wall__palette-strike {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* put away, the palette's drawing goes and the number of colours that went with it takes its
+   place: one glance says how many are behind the icon, which a cross could not tell */
+body.is-pins-hidden .wall__palette svg {
+  visibility: hidden;
+}
+
+body.is-pins-hidden .wall__palette::after {
+  content: attr(data-pins);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the pinned colours put away: rolled right into the palette button they came out of. The
+   dock is added to the body, not to .wall, so the state is read from the body */
+body.is-pins-hidden .dock {
+  opacity: 0;
+  translate: calc(100% + 0.5rem) 0;
+  pointer-events: none;
+  /* put away by hand, it stays away through a page's opening */
+  animation: none;
+}
+
+/* a card open: the dock leaves with the bar and comes back on top, where it belongs */
+
+/* on its way out of the button the dock passes under the cursor that clicked it, and would
+   stay grown: while the roll runs, the pointer is kept off it (wall.js marks the half second) */
+body.is-dock-rolling .dock {
+  pointer-events: none;
+}
+/* while the screen is being sampled the pointer is the app's own: the loupe's, over this
+   window as over the screen beyond it */
+html.is-eyedropping,
+html.is-eyedropping * {
+  cursor: none !important;
+}
+
+.wall__clear svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  overflow: visible;
+}
+
+.wall__face,
+.wall__arm {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 1 2;
+}
+
+.wall__face {
+  stroke-width: 1.8;
+  transition: stroke-dashoffset 0.35s 0.1s ease;
+}
+
+.wall__arm {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.25s ease-in,
+    opacity 0s 0.25s;
+}
+
+.wall__pip {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale 0.2s 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.wall__pip--middle {
+  transition-delay: 0.3s;
+}
+
+/* and gone once undrawn, its last speck too */
+.wall__clear.is-clear .wall__face {
+  stroke-dashoffset: -1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.35s ease,
+    opacity 0s 0.35s;
+}
+
+.wall__clear.is-clear .wall__arm {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 0.3s 0.08s cubic-bezier(0.3, 0.7, 0, 1),
+    opacity 0s 0.08s;
+}
+
+.wall__clear.is-clear .wall__pip {
+  scale: 0;
+  transition: scale 0.12s 0.18s ease-in;
+}
+
+.wall__clear.is-clear .wall__pip--middle {
+  transition-delay: 0s;
+}
+
+/* rolled: it tumbles as it turns into the × */
+.wall__clear.is-rolling svg {
+  animation: dice-roll 0.6s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+@keyframes dice-roll {
+  from {
+    rotate: -360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall__clear *,
+  .wall__clear.is-clear * {
+    transition: none;
+  }
+
+  .wall__clear.is-rolling svg {
+    animation: none;
+  }
+}
+
+.wall__clear:hover,
+.wall__clear:focus-visible {
+  outline: none;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* the placeholder, centered: gone once the search is focused or holds anything */
+.wall__hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-inline: calc(var(--pill-h) - var(--pill-inset) + 0.5rem);
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-mono, inherit);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.wall__search:focus ~ .wall__hint,
+.wall__search:not(:placeholder-shown) ~ .wall__hint {
+  opacity: 0;
+}
+
+/* until it's first used, a band of the picker's colors runs through the words now and then */
+.wall__hint.is-new {
+  background: linear-gradient(
+      100deg,
+      var(--ink) 0 42%,
+      #f2385a 45%,
+      #fdbd2b 47.5%,
+      #2fc46b 50%,
+      #2b8cf2 52.5%,
+      #9b4dff 55%,
+      var(--ink) 58% 100%
+    )
+    0 0 / 300% 100% no-repeat;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: hint-sheen 4.5s ease-in-out 1s infinite;
+}
+
+@keyframes hint-sheen {
+  0% {
+    background-position: 100% 0;
+  }
+  45%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall__hint.is-new {
+    animation: none;
+    background: none;
+    color: var(--ink);
+  }
+}
+
+/* focused, the search gets the same frosted ring as the controls */
+.wall__find::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.3rem;
+  backdrop-filter: blur(16px) saturate(1.4);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.wall__find:has(.wall__search:focus-visible)::before {
+  opacity: 1;
+}
+
+.wall__search:focus-visible {
+  outline: none;
+}
+
+.wall__results {
+  position: absolute;
+  inset: calc(100% + 0.5rem) 0 auto;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.wall__result {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  align-items: center;
+  gap: var(--space-2xs);
+  inline-size: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  text-align: start;
+  cursor: pointer;
+}
+
+.wall__result[aria-selected="true"],
+.wall__result:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.wall__result-swatch {
+  aspect-ratio: 1;
+}
+
+.wall__result-name {
+  overflow: hidden;
+  font-weight: var(--weight-label);
+  font-variant-numeric: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wall__corner {
+  position: absolute;
+  inset: auto auto var(--space-s) var(--space-s);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  max-inline-size: 22rem;
+  pointer-events: none;
+}
+
+.wall__corner > * {
+  pointer-events: auto;
+}
+
+.wall__status {
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.wall__zoom button {
+  border: 0;
+  color: var(--paper);
+  background: var(--ink);
+  font: inherit;
+  font-weight: var(--weight-label);
+  cursor: pointer;
+}
+
+.wall__bar,
+.wall__corner,
+.wall__models,
+.wall__pick-list,
+.wall__zoom {
+  transition:
+    opacity 0.35s ease,
+    translate 0.55s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.wall:not(.is-opening) .wall__zoom {
+  transition-delay: 50ms;
+}
+
+.wall:not(.is-opening) .wall__models {
+  transition-delay: 100ms;
+}
+
+.wall:not(.is-opening) .wall__pick-list {
+  transition-delay: 150ms;
+}
+
+.wall:not(.is-opening) .wall__corner {
+  transition-delay: 200ms;
+}
+
+.wall.is-opening .wall__bar {
+  translate: 0 -110%;
+}
+
+/* the dock stays: it is the app's palette, above a color's page too (z 90 over the page's 5),
+   and its button is on the page as well: hiding it left that button with nothing to show */
+
+.wall.is-opening .wall__models,
+.wall.is-opening .wall__pick-list {
+  translate: 0 calc(100% + var(--space-s) + 1rem);
+}
+
+.wall.is-opening .wall__zoom {
+  translate: calc(100% + var(--space-s)) 0;
+}
+
+.wall.is-opening .wall__corner {
+  translate: calc(-100% - var(--space-s)) 0;
+}
+
+/* the parrot too: up past the screen's top edge, not left hanging while the rest goes */
+.wall.is-opening .brand.wall__brand,
+.wall.is-opening .brand.wall__brand-hit {
+  translate: 0 calc(-100% - var(--pill-top) - 1rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall.is-opening .wall__bar,
+  .wall.is-opening .wall__models,
+  .wall.is-opening .wall__pick-list,
+  .wall.is-opening .wall__zoom,
+  .wall.is-opening .wall__corner,
+  .wall.is-opening .brand.wall__brand,
+  .wall.is-opening .brand.wall__brand-hit {
+    translate: none;
+  }
+}
+
+.wall.is-opening .wall__bar,
+.wall.is-opening .wall__corner,
+.wall.is-opening .wall__models,
+.wall.is-opening .wall__pick-list,
+.wall.is-opening .wall__zoom,
+.wall.is-opening .brand.wall__brand,
+.wall.is-opening .brand.wall__brand-hit {
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+.wall__handoff {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.wall__handoff {
+  transform-origin: 50% 50%;
+}
+
+.wall__handoff.is-travelling {
+  transition: transform 0.75s cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+.wall__handoff.is-travelling .swatchcard {
+  transition:
+    inline-size 0.75s cubic-bezier(0.65, 0, 0.25, 1),
+    font-size 0.75s cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+.color-hero .hero__content > *,
+.color-hero__close {
+  transition:
+    opacity 0.6s ease,
+    translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.color-hero .hero__content > :nth-child(2) {
+  transition-delay: 0.12s;
+}
+
+.color-hero .hero__content > :nth-child(3),
+.color-hero__close {
+  transition-delay: 0.24s;
+}
+
+/* the adopt button comes last */
+.color-hero .hero__stats a.adopt-cta {
+  transition:
+    opacity 0.6s ease 0.4s,
+    translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s,
+    scale 0.2s ease;
+}
+
+.is-arriving .color-hero .hero__content > *,
+.is-arriving .color-hero__close,
+.is-arriving .color-hero .hero__stats a.adopt-cta {
+  opacity: 0;
+  translate: 0 0.6rem;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .color-hero .hero__content > *,
+  .color-hero__close,
+  .color-hero .hero__stats a.adopt-cta {
+    transition: none;
+  }
+}
+
+.wall__page {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  background: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.wall__page.is-leaving {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.wall__handoff.is-returning,
+.wall__handoff.is-arriving {
+  z-index: 6;
+}
+
+.wall__probe {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.wall__dock:has([data-list-menu]:not([hidden])) {
+  z-index: 4;
+}
+
+/* the models and the lists sit together on one white pill over the colors */
+.wall__dock {
+  --glass: var(--paper);
+  position: absolute;
+  inset: auto auto var(--space-s) 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--dock-gap);
+  padding: 0;
+  background: var(--glass);
+  transform: translateX(-50%);
+  transition:
+    opacity 0.35s ease,
+    translate 0.55s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.wall.is-opening .wall__dock {
+  opacity: 0;
+  translate: 0 calc(100% + var(--space-s) + 1rem);
+}
+
+.wall__models {
+  position: relative;
+  display: flex;
+  gap: 0.2rem;
+  padding: var(--pill-inset);
+  background: var(--paper);
+}
+
+.wall__pick-list {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.wall__pick-list svg {
+  display: block;
+  inline-size: 1.1rem;
+  margin: auto;
+}
+
+.wall__pick-list > button {
+  inline-size: var(--pill-h);
+  block-size: var(--pill-h);
+  border: 0;
+  color: var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.wall__models button {
+  position: relative;
+  z-index: 1;
+  padding: var(--tab-pad) var(--tab-pad-x);
+  border: 0;
+  color: var(--ink);
+  background: none;
+  transition: color 0.3s ease;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  cursor: pointer;
+}
+
+.wall__models button[aria-pressed="true"] {
+  color: var(--paper);
+}
+
+.wall__models-thumb {
+  position: absolute;
+  inset-block: var(--pill-inset);
+  left: 0;
+  inline-size: var(--w, 0);
+  background: var(--ink);
+  translate: var(--x, 0) 0;
+  transition:
+    translate 0.5s cubic-bezier(0.34, 1.4, 0.5, 1),
+    inline-size 0.5s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall__models-thumb,
+  .wall__models button {
+    transition: none;
+  }
+}
+
+.wall__models button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
+.wall__zoom {
+  position: absolute;
+  inset: auto calc(var(--space-s) - 0.3rem) calc(var(--space-s) - 0.3rem) auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dock-gap);
+  padding: 0.3rem;
+}
+
+.wall__zoom svg {
+  display: block;
+  inline-size: 1.1rem;
+  margin: auto;
+}
+
+.wall__zoom button {
+  inline-size: var(--pill-h);
+  block-size: var(--pill-h);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.wall__lists {
+  position: absolute;
+  inset: auto 0 calc(100% + var(--dock-gap)) auto;
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 13rem;
+  padding: 0.3rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.wall__lists[hidden] {
+  display: none;
+}
+
+/* hidden until the script fills it, else a stray dot shows */
+.wall__dock:has(.wall__models:empty) {
+  display: none;
+}
+
+.wall__lists button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+  inline-size: auto;
+  block-size: auto;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wall__lists button small {
+  font-size: inherit;
+  font-weight: var(--weight-body);
+}
+
+.wall__lists button:hover,
+.wall__lists button:focus-visible,
+.wall__lists button[aria-checked="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.wall__list {
+  display: flex;
+  align-items: stretch;
+  gap: 0.2rem;
+}
+
+.wall__list button {
+  flex: 1;
+}
+
+.wall__list-file {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  color: var(--ink);
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.wall__list-file svg {
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+}
+
+.wall__list-file:hover,
+.wall__list-file:focus-visible {
+  outline: none;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.wall__lists button:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px var(--paper),
+    0 0 0 2px var(--ink);
+}
+
+.wall__zoom button:focus-visible,
+.wall__result:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --brand-x: 1rem;
+  }
+  .brand {
+    top: var(--space-2xs);
+  }
+}
+
+@media (max-width: 56rem) {
+  .wall__bar {
+    inset: 0;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: var(--pill-h) 1fr auto;
+    gap: var(--space-2xs) var(--space-s);
+    padding: var(--space-2xs) 1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  /* the bar has no room for the chip with the ? on a phone, and its right end holds the burger:
+     the square takes back the place it had beside the parrot, on the bar's first line */
+  .wall__nav {
+    display: contents;
+  }
+
+  .wall__help {
+    display: none;
+  }
+
+  /* the phone's bar has no room beside the pipette, and its dock is the tabs row itself */
+  .wall__palette {
+    display: none;
+  }
+
+  .wall__pipette {
+    position: fixed;
+    z-index: 4;
+    top: var(--pill-top);
+    left: calc(var(--brand-x) + var(--pill-h) + 0.5rem);
+  }
+
+  .wall__online {
+    display: none;
+  }
+
+  .wall__burger {
+    position: relative;
+    display: block;
+    grid-row: 1;
+    grid-column: 2;
+    inline-size: var(--pill-h);
+    block-size: var(--pill-h);
+    padding: 0;
+    border: 0;
+    color: var(--ink);
+    background: var(--paper);
+    cursor: pointer;
+  }
+
+  .wall__burger span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inline-size: 1.1rem;
+    block-size: 2px;
+    margin: -1px 0 0 -0.55rem;
+    background: currentColor;
+    transition:
+      translate 0.2s ease 0.18s,
+      rotate 0.2s ease;
+  }
+
+  .wall__burger span:first-child {
+    translate: 0 -0.22rem;
+  }
+
+  .wall__burger span:last-child {
+    translate: 0 0.22rem;
+  }
+
+  .wall__burger[aria-expanded="true"] span {
+    translate: 0 0;
+    transition:
+      translate 0.2s ease,
+      rotate 0.3s cubic-bezier(0.3, 0.7, 0, 1.4) 0.18s;
+  }
+
+  .wall__burger[aria-expanded="true"] span:first-child {
+    rotate: 45deg;
+  }
+
+  .wall__burger[aria-expanded="true"] span:last-child {
+    rotate: -45deg;
+  }
+
+  .wall__burger:focus-visible {
+    outline: 3px solid var(--paper);
+    outline-offset: 2px;
+  }
+
+  .wall__find {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+
+  .wall__results {
+    inset: auto 0 calc(100% + 0.5rem);
+    max-block-size: 50svh;
+    overflow-y: auto;
+  }
+
+  .wall__find,
+  .wall__burger {
+    transition: translate 0.55s cubic-bezier(0.3, 0.7, 0, 1);
+  }
+
+  .wall.is-opening .wall__bar {
+    translate: none;
+  }
+
+  .wall.is-opening .wall__find {
+    translate: 0 calc(100% + 2rem);
+  }
+
+  .wall.is-opening .wall__burger {
+    translate: 0 -200%;
+  }
+
+  :is(.wall__brand, .wall__brand-hit) {
+    top: var(--space-2xs);
+    left: 1rem;
+  }
+
+  .wall__dock:not(:has(.wall__models:empty)) {
+    display: contents;
+  }
+
+  /* only the models get the frosted ring on a phone */
+  .wall__tabs {
+    position: absolute;
+    z-index: 2;
+    top: var(--space-2xs);
+    right: calc(1rem + var(--pill-h) + var(--dock-gap));
+    display: flex;
+    max-inline-size: calc(100% - 2 * (1rem + var(--pill-h) + var(--dock-gap)));
+    block-size: var(--pill-h);
+    padding: 0;
+    box-sizing: border-box;
+    background: var(--glass);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+
+  /* the white pill under the models, so their fade below leaves it whole */
+  .wall__tabs::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+  }
+
+  .wall__models {
+    min-inline-size: 0;
+    padding: var(--pill-inset);
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: none;
+  }
+
+  .wall__models button {
+    padding-block: var(--tab-pad);
+  }
+
+  .wall__models::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* a mask, not gradients laid on top: it fades the names themselves, to the row's very edge */
+  .wall__models {
+    --fade-start: 0rem;
+    --fade-end: 0rem;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+    transition:
+      --fade-start 0.2s ease,
+      --fade-end 0.2s ease;
+  }
+
+  .wall__models.has-before {
+    --fade-start: 1.5rem;
+  }
+
+  .wall__models.has-after {
+    --fade-end: 1.5rem;
+  }
+
+  .wall__models button {
+    flex: none;
+  }
+
+  .wall__pick-list,
+  .wall__zoom {
+    position: absolute;
+    z-index: 2;
+    right: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--dock-gap);
+  }
+
+  .wall__pick-list {
+    z-index: 4;
+    top: calc(var(--space-2xs) + var(--pill-h) + var(--dock-gap));
+    bottom: auto;
+    left: auto;
+  }
+
+  .wall__zoom {
+    top: calc(var(--space-2xs) + 2 * (var(--pill-h) + var(--dock-gap)));
+    bottom: auto;
+    padding: 0;
+  }
+
+  .wall__pick-list > button,
+  .wall__zoom button {
+    inline-size: var(--pill-h);
+    block-size: var(--pill-h);
+  }
+
+  .wall__lists {
+    inset: 0 calc(100% + var(--dock-gap)) auto auto;
+  }
+
+  .wall__corner {
+    inset: auto 1rem calc(1rem + env(safe-area-inset-bottom) + var(--bar-h) + 0.6rem) 1rem;
+    max-inline-size: none;
+  }
+
+  .wall__tabs {
+    clip-path: inset(0);
+    transition:
+      clip-path 0.45s cubic-bezier(0.3, 0.7, 0, 1),
+      opacity 0.2s ease,
+      visibility 0s linear;
+  }
+
+  :is(.wall__pick-list > button, .wall__zoom button, .wall__modes) {
+    transition:
+      opacity 0.3s ease var(--menu-in),
+      translate 0.45s cubic-bezier(0.3, 0.7, 0, 1) var(--menu-in),
+      margin 0.45s cubic-bezier(0.3, 0.7, 0, 1),
+      visibility 0s linear var(--menu-in);
+  }
+
+  .wall__pick-list > button {
+    --menu-in: 60ms;
+    --menu-out: 80ms;
+  }
+
+  .wall__modes {
+    --menu-in: 110ms;
+    --menu-out: 40ms;
+  }
+
+  /* under it, down along the screen's edge as the menu runs */
+  .wall__zoom .wall__mode-hint {
+    top: calc(100% + 0.5rem);
+    right: 50%;
+    writing-mode: vertical-rl;
+    translate: 50% 0;
+  }
+
+  .wall__zoom .wall__mode-hint.is-leaving {
+    translate: 50% -1rem;
+  }
+
+  .wall.is-away .wall__modes {
+    --menu-in: 160ms;
+    --menu-out: 0ms;
+  }
+
+  .wall:not(:has([data-menu][aria-expanded="true"])) .wall__tabs {
+    clip-path: inset(0 0 0 calc(100% - var(--pill-h)));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      clip-path 0.3s ease,
+      opacity 0.2s ease 0.1s,
+      visibility 0s linear 0.3s;
+  }
+
+  .wall:not(:has([data-menu][aria-expanded="true"])) :is(.wall__pick-list > button, .wall__zoom button, .wall__modes) {
+    opacity: 0;
+    translate: 0 -0.75rem;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease var(--menu-out),
+      translate 0.3s ease var(--menu-out),
+      margin 0.3s ease,
+      visibility 0s linear calc(0.3s + var(--menu-out));
+  }
+
+  :is(.wall__brand, .wall__brand-hit) span {
+    display: inline-block;
+    max-inline-size: 8rem;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      max-inline-size 0.4s cubic-bezier(0.3, 0.7, 0, 1),
+      opacity 0.25s ease;
+  }
+
+  :is(.wall__brand, .wall__brand-hit) {
+    transition:
+      padding 0.4s cubic-bezier(0.3, 0.7, 0, 1),
+      gap 0.4s cubic-bezier(0.3, 0.7, 0, 1);
+  }
+
+  .wall:has([data-menu][aria-expanded="true"]) :is(.wall__brand, .wall__brand-hit) {
+    gap: 0;
+    padding-inline: calc((var(--pill-h) - var(--brand-logo-w)) / 2);
+  }
+
+  .wall:has([data-menu][aria-expanded="true"]) :is(.wall__brand, .wall__brand-hit) span {
+    max-inline-size: 0;
+    opacity: 0;
+  }
+
+  /* its name, squeezed, still spills over the models: taps go through it */
+  .wall:has([data-menu][aria-expanded="true"]) .wall__brand-hit span {
+    pointer-events: none;
+  }
+}
+
+/* A–Z: every name as a bar in its own color, as the first site had them */
+.az {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.az[hidden] {
+  display: none;
+}
+
+/* coming in: the fading space still shows through, then the rows in view arrive one after
+   another, 30ms apart (--i: a row's place among them, set in az.js) */
+.az.is-entering {
+  background: transparent;
+}
+
+.az.is-entering .az__row {
+  animation: az-row-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--az-delay, 0ms) + var(--i, 0) * 30ms);
+}
+
+@keyframes az-row-in {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .az.is-entering .az__row {
+    animation: none;
+  }
+}
+
+/* focus can't nudge the wall sideways while the list is up */
+.wall.is-az {
+  overflow: clip;
+}
+
+/* the list runs under the header; only its start leaves room for it */
+.az__list {
+  --az-top: calc(var(--bar-h) + var(--space-xs));
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper) var(--ink);
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.az__sizer {
+  margin-block: var(--az-top) var(--az-bottom, 0px);
+}
+
+.az__rows {
+  position: absolute;
+  inset: var(--az-top) 0 auto;
+}
+
+.az__row {
+  --ink-on: var(--ink);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  block-size: 64px;
+  padding: 0 var(--az-right, var(--space-s)) 0 var(--az-left, var(--space-s));
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--c);
+  text-decoration: none;
+}
+
+.az__row.is-dark {
+  --ink-on: var(--paper);
+  color: var(--paper);
+}
+
+/* hovered: the text's color rises from the bottom of the bar, the name turns the bar's color */
+.az__row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink-on);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.28s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.az__row {
+  transition: color 0.2s ease;
+}
+
+.az__row:focus-visible {
+  color: var(--c);
+}
+
+.az__row:focus-visible::before {
+  transform: scaleY(1);
+}
+
+/* only a real pointer hovers: a touch screen leaves the row under the finger "hovered"
+   once a scroll stops */
+/* the one the dice landed on, as if hovered */
+.az__row.is-picked {
+  color: var(--c);
+}
+
+.az__row.is-picked::before {
+  transform: scaleY(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .az__row:hover {
+    color: var(--c);
+  }
+
+  .az__row:hover::before {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .az__row,
+  .az__row::before {
+    transition: none;
+  }
+}
+
+.az__row strong {
+  overflow: hidden;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* in pixel art, the name's drawing in front of it; the name then takes the room between */
+.az__icon {
+  flex: none;
+  min-inline-size: 48px;
+  block-size: 48px;
+  margin-inline-end: calc(var(--space-xs) - var(--space-s));
+  image-rendering: pixelated;
+}
+
+.az__icon + strong {
+  flex: 1;
+}
+
+.az__row span {
+  flex: none;
+  font-size: var(--text-base);
+  font-weight: var(--weight-label);
+  font-family: var(--font-tnum);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+
+.az__row:focus-visible {
+  outline: none;
+}
+
+/* a search that finds nothing: over the empty list, where the names would be */
+.az__none {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-s);
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+
+.az__none[hidden] {
+  display: none;
+}
+
+.az__none-title {
+  max-width: 14ch;
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.az__none-link {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  text-transform: uppercase;
+  pointer-events: auto;
+}
+
+/* how many names show, for screen readers only */
+.az__said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* cells and pixel art are views of the space, not of the list */
+.wall.is-az .wall__modes {
+  display: none;
+}
+
+/* the certificate on the thank-you page: paper, a double frame, the color's rosette and seal */
+.adopt-cert {
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-xl);
+  color: var(--ink);
+  background: var(--paper);
+  border-block-end: 1px solid var(--ink);
+}
+
+.adopt-cert[hidden] {
+  display: none;
+}
+
+.cert {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-xs);
+  inline-size: min(100%, 44rem);
+  padding: clamp(1.5rem, 6vw, 3.5rem);
+  overflow: hidden;
+  text-align: center;
+  background: var(--paper);
+  outline: 2px solid var(--ink);
+  outline-offset: -0.6rem;
+  box-shadow:
+    inset 0 0 0 0.85rem var(--paper),
+    inset 0 0 0 0.92rem var(--ink),
+    0 1.5rem 4rem rgb(0 0 0 / 0.12);
+}
+
+.cert__guilloche {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--cert-line);
+  opacity: 0.35;
+}
+
+.cert[data-tone="dark"] .cert__guilloche {
+  opacity: 0.16;
+}
+
+.cert__seal-edge {
+  display: none;
+}
+
+.cert[data-tone="light"] .cert__seal-edge {
+  display: inline;
+}
+
+.cert[data-tone="light"] .cert__card {
+  outline: 1px solid var(--cert-line);
+}
+
+.cert__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  text-align: start;
+  inline-size: 100%;
+  margin-block-end: var(--space-s);
+}
+
+.cert__no {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.cert__title {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.cert__line {
+  margin: var(--space-s) 0 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cert__who {
+  margin: 0;
+  font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.cert__card {
+  inline-size: 14rem;
+  margin-block: var(--space-xs) var(--space-2xs);
+  font-size: 2.87rem;
+  background: #fff;
+  outline: 2px solid #fff;
+}
+
+.cert__card,
+.cert__card * {
+  transition: none;
+}
+
+.cert__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs) var(--space-m);
+  margin: var(--space-m) 0 0;
+}
+
+.cert__facts dd {
+  margin: 0.2em 0 0;
+  font-weight: var(--weight-display);
+  font-family: var(--font-tnum);
+  font-variant-numeric: tabular-nums;
+}
+
+.cert__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  inline-size: 100%;
+  margin-block-start: var(--space-l);
+  text-align: start;
+}
+
+.cert__sign {
+  min-inline-size: 0;
+}
+
+.cert__sign p {
+  margin: 0;
+}
+
+.cert__signature {
+  display: inline-block;
+  min-inline-size: min(12rem, 100%);
+  padding: 0 0.2em;
+  white-space: nowrap;
+  border-block-end: 1px solid var(--ink);
+  font-family: "Mrs Saint Delafield", cursive;
+  font-size: 3.2rem;
+  font-weight: 400;
+  line-height: 0.75;
+}
+
+.cert__signature span {
+  display: inline-block;
+  transform-origin: 20% 80%;
+}
+
+.cert__sign .label {
+  margin-block-start: 0.6em;
+}
+
+.cert__seal {
+  flex: none;
+  inline-size: clamp(5.5rem, 16vw, 7.5rem);
+  color: var(--cert-c);
+  rotate: -12deg;
+}
+
+.cert__fine {
+  max-inline-size: 46ch;
+  margin: var(--space-m) 0 0;
+  font-size: var(--text-xs);
+  opacity: 0.7;
+}
+
+.cert__print {
+  justify-content: center;
+}
+
+/* printed, the page is the certificate alone, on one sheet, in its colors */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .color-page > :not(.adopt-cert),
+  .adopt-cert > :not(.cert) {
+    display: none !important;
+  }
+
+  .adopt-cert {
+    display: block;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .cert {
+    inline-size: 100%;
+    block-size: 276mm;
+    margin: 0;
+    align-content: space-evenly;
+    gap: 0;
+    overflow: hidden;
+    box-shadow:
+      inset 0 0 0 0.85rem var(--paper),
+      inset 0 0 0 0.92rem var(--ink);
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .cert__card {
+    inline-size: 11rem;
+    font-size: 2.255rem;
+  }
+
+  .cert__foot {
+    margin-block-start: 0;
+  }
+
+  .cert * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+.cert__print button:hover,
+.cert__print button:focus-visible {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* in pixel art (pixel-mode.js) every card wears its drawing */
+.swatchcard__pixel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  inline-size: 100%;
+  block-size: 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease calc(var(--anim-appear-delay, 0ms) + var(--anim-appear-duration, 1100ms) * 0.6);
+}
+
+.is-pixel .swatchcard__pixel {
+  display: block;
+}
+
+.is-pixel .swatchcard--visible .swatchcard__pixel {
+  opacity: 1;
+}
+
+/* the drawing that came along from the space: there at once, the card building up under it */
+.is-pixel .swatchcard__pixel--now {
+  opacity: 1;
+  transition: none;
+}
+
+/* the space's views: a single button, the view shown; pressed, the other two slide out to its
+   left and it's a row of tabs, as the models are; picked, it's one button again */
+.wall__modes {
+  position: relative;
+  inline-size: var(--pill-h);
+  block-size: var(--pill-h);
+}
+
+.wall__mode-list {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0;
+  background: var(--ink);
+  transition: box-shadow 0.35s ease;
+}
+
+.wall__modes.is-open .wall__mode-list {
+  box-shadow: 0 0.4rem 1.4rem rgb(0 0 0 / 0.25);
+}
+
+/* beside the switch until it's opened (wall.js); under it, so the switch opens over it as
+   it goes */
+.wall__mode-hint {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: calc(100% + 0.6rem);
+  color: var(--paper);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 0 0.6rem rgb(0 0 0 / 0.6);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition:
+    opacity 0.18s ease,
+    translate 0.35s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+/* on a wide screen, the open views' names, left of them, the one hovered */
+.wall__mode-name {
+  display: none;
+}
+
+@media (hover: hover) and (min-width: 56.01rem) {
+  .wall__mode-name {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.6rem);
+    display: block;
+    color: var(--paper);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-label);
+    line-height: 1.2;
+    white-space: nowrap;
+    text-shadow: 0 0 0.6rem rgb(0 0 0 / 0.6);
+    pointer-events: none;
+    opacity: 0;
+    translate: 0.5rem -50%;
+    transition:
+      opacity 0.18s ease,
+      translate 0.35s cubic-bezier(0.3, 0.7, 0, 1);
+  }
+
+  .wall__modes.is-open:not(.is-fading):has([data-mode]:hover) .wall__mode-name {
+    opacity: 1;
+    translate: 0 -50%;
+  }
+}
+
+.wall__mode-hint[hidden] {
+  display: none;
+}
+
+.wall__mode-hint.is-leaving {
+  opacity: 0;
+  translate: 1rem -50%;
+}
+
+.wall__zoom .wall__mode-list button {
+  flex: none;
+  padding: 0;
+  inline-size: var(--pill-h);
+  block-size: var(--pill-h);
+  overflow: hidden;
+  transition:
+    inline-size 0.35s cubic-bezier(0.3, 0.7, 0, 1),
+    margin 0.35s cubic-bezier(0.3, 0.7, 0, 1),
+    opacity 0.25s ease,
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.wall__modes:not(.is-open) .wall__mode-list button[aria-checked="false"] {
+  inline-size: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wall__modes.is-open .wall__mode-list {
+  gap: 0.15rem;
+}
+
+.wall__zoom .wall__mode-list button {
+  position: relative;
+  z-index: 1;
+  color: var(--paper);
+  background: transparent;
+}
+
+.wall__modes.is-marked .wall__mode-list button[aria-checked="true"],
+.wall__modes.is-picking .wall__mode-list button.is-target {
+  color: var(--ink);
+}
+
+.wall__modes.is-picking .wall__mode-list button[aria-checked="true"]:not(.is-target) {
+  color: var(--paper);
+  transition-delay: 0s;
+}
+
+.wall__modes.is-picking .wall__mode-list button.is-target {
+  transition-delay: 0.1s;
+}
+
+.wall__mode-thumb {
+  position: absolute;
+  inset: 0 auto auto 0;
+  background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    translate 0.35s cubic-bezier(0.3, 0.7, 0, 1),
+    inline-size 0.35s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.wall__modes.is-marked .wall__mode-thumb {
+  opacity: 1;
+}
+
+.wall__modes.is-tracking .wall__mode-thumb {
+  transition: opacity 0.25s ease;
+}
+
+/* the view shown stays where the button was, the others open beside it */
+.wall__mode-list button.is-last {
+  order: 1;
+}
+
+/* closing: the other icons fade first, one after the other, before the tabs fold */
+.wall__modes.is-fading .wall__mode-list button[aria-checked="false"] {
+  opacity: 0;
+  transition: opacity 0.18s ease var(--fade-delay, 0ms);
+}
+
+
+/* a hex copies on a click, and a toast says it went (copy.js) */
+[data-hex] {
+  cursor: copy;
+}
+
+/* the same color written in HEX, RGB or HSL: a small caption in front of the numbers, as the stats
+   line has it, and the numbers a little smaller, since 202° 100% 39% is thirteen characters
+   where 007ec7 is six. A card drawn elsewhere than by copy.js (the one in flight, the one on a
+   certificate) carries the same two parts, so the caption is styled wherever a card has one.
+
+   The wall draws this word itself (labels-gl.js): 0.66 of the digits, 400, no tracking, a gap of
+   0.34 of the digits. The atlas it draws into is a mask on black and the shader keeps its red
+   channel as the alpha, so a caption painted #a9a9a9 there comes out as black at 66%: #575757 on
+   a big card, about #6c6c6c at the size a card has when it is clicked, paler on small ones, as
+   the thin stroke is minified. The card is handed over at the click size, so #6c6c6c is the grey
+   that keeps the word's shade from the wall to the page. The gap is in em of the caption, so
+   0.34 / 0.66 = 0.515em puts it 0.34 of the digits away, as on the wall */
+[data-hex] > .hex-label,
+.swatchcard__row1 > .hex-label {
+  margin-right: 0.515em;
+  font-size: 0.66em;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+  color: #6c6c6c;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[data-hex] > .hex-value,
+.swatchcard__row1 > .hex-value {
+  letter-spacing: -0.01em;
+}
+
+[data-format="rgb"] > .hex-value,
+[data-format="hsl"] > .hex-value {
+  font-size: 0.8em;
+}
+
+[data-hex]:hover {
+  text-decoration: underline;
+  text-decoration-thickness: var(--line);
+  text-underline-offset: 0.15em;
+}
+
+[data-hex]:focus-visible {
+  outline: var(--line) solid currentColor;
+  outline-offset: 0.15em;
+}
+
+/* the pill at the bottom of the window: the one thing that says a copy went */
+.toast {
+  position: fixed;
+  inset: auto auto calc(var(--space-l) + env(safe-area-inset-bottom, 0px)) 50%;
+  z-index: 300;
+  padding: 0.55em 1em;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 0.8125rem/1.2 var(--font);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 0.6rem;
+  transition:
+    opacity 0.18s ease,
+    translate 0.18s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* the palette's roll is clipped at the button's edge: it comes out from under the button and
+   goes back into it, never past it. The clip spans the window, so the grown dock fits */
+.dock-clip {
+  /* the bar's right end: the help, the pipette, the palette button, and a gap before each */
+  --dock-right: calc(var(--space-s) + 2.4rem + 3 * var(--pill-h) + 4 * 0.5rem);
+  position: fixed;
+  /* a fixed box stops short of the page's scrollbar, so the clip's edge is brought back to
+     the button on a page that has one, as a colour's page does */
+  inset: 0 calc(var(--dock-right) - 0.5rem - (100vw - 100%)) 0 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 90;
+}
+
+/* the dock: colors pinned from any hex, kept for the visit (dock.js) */
+.dock {
+  /* the compact card, and the frame in its proportion: on hover the whole dock grows by
+     --dock-grow to the card size it has at full scale (--dock-full), set by dock.js */
+  /* as tall as the bar's buttons: the card is their height less the frame's two sides
+     (--dock-pad is 0.11 of the card), and dock.js sets the exact size for the window */
+  --dock-card: calc(var(--pill-h) / 1.22);
+  --dock-grow: 2;
+  --dock-pad: calc(var(--dock-card) * 0.11);
+  --dock-gap: calc(var(--dock-card) * 8 / 64);
+  --dock-h: calc(var(--dock-card) + 2 * var(--dock-pad));
+  position: absolute;
+  /* on the bar's line, just left of the palette button, growing down from its top right */
+  top: calc(var(--space-xs) + (var(--bar-h) - var(--dock-h)) / 2);
+  right: 0.5rem;
+  pointer-events: auto;
+  /* as far left as the right side's own margin lets it, over the search field too: what is
+     past the edge is scrolled to, not squeezed */
+  max-width: calc(100vw - var(--dock-right) - var(--dock-left, var(--space-s)));
+  padding: var(--dock-pad);
+  transform-origin: top right;
+  scale: 1;
+  /* the bar's ink, as its buttons: black, not glass */
+  background: var(--ink);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.16);
+  transition:
+    opacity 0.35s ease,
+    translate 0.55s cubic-bezier(0.3, 0.7, 0, 1),
+    scale 0.22s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+/* hovered, the dock comes to the size it has always had. The class is set by a mouse that
+   moves onto it (dock.js): appearing under a still pointer is not a hover */
+.dock.is-hover {
+  scale: var(--dock-grow);
+  /* the grown panel is kept within the same margin: what doesn't fit scrolls inside it */
+  max-width: calc((100vw - var(--dock-right) - var(--space-s)) / var(--dock-grow));
+}
+
+.dock[hidden] {
+  display: none;
+}
+
+/* the first pinned colour comes after its button: the icon flies in over half a second,
+   and only then does the dock roll out of it */
+.dock.is-first {
+  animation: dock-first 0.5s cubic-bezier(0.3, 0.7, 0, 1) 0.65s backwards;
+}
+
+@keyframes dock-first {
+  from {
+    opacity: 0;
+    translate: calc(100% + 0.5rem) 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.dock__rail {
+  display: flex;
+  gap: var(--dock-gap);
+  /* the colours past the edge are scrolled to, not squeezed: the card size stays put */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dock__rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* a pinned color: the color alone until it's hovered; then its hex slides up on a white
+   label at the bottom, as on the big card of a color's page */
+.dock__card {
+  position: relative;
+  flex: none;
+  inline-size: var(--dock-card);
+  block-size: var(--dock-card);
+  overflow: hidden;
+  /* grows from its own middle, so a hovered card doesn't drop out of the dock */
+  transform-origin: center;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.22);
+}
+
+/* only the mouse opens a card; the keyboard still gets it, but a click does not leave
+   the card framed after the pointer has gone. The dock round it is already at full size:
+   a card growing past the rest cut the edge cards and set the palette's height by it */
+.dock__card:hover,
+.dock__card:has(:focus-visible) {
+  z-index: 2;
+}
+
+.dock__card:has(:focus-visible) {
+  outline: var(--line) solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* the color: a link to the color's page */
+.dock__swatch {
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  cursor: pointer;
+}
+
+/* the hex on its white label: copies */
+.dock__label {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  place-items: center;
+  block-size: 34%;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--paper);
+  cursor: copy;
+  translate: 0 101%;
+  transition: translate 0.16s ease;
+}
+
+.dock.is-hover .dock__card:hover .dock__label,
+.dock__card:has(:focus-visible) .dock__label {
+  translate: 0 0;
+}
+
+.dock__hex {
+  font: 700 calc(var(--dock-card) * 0.15) / 1 var(--font-tnum);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* a colour's own page keeps the palette's button, the pipette and the internet one beside its
+   close, in one row: whatever is away takes no place, so the rest close up */
+.color-hero__tools {
+  position: fixed;
+  top: var(--pill-top);
+  /* the close's own width and the gap before it; a fixed box stops short of the scrollbar */
+  right: calc(var(--space-s) - (100vw - 100%) + 2.4rem + 0.5rem);
+  /* over the page's own fixed pieces (its rail, its close) and over an open card, so the
+     tools stay usable while one is */
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.color-hero__tool {
+  position: static;
+}
+
+.color-hero__tool:focus-visible,
+.color-hero__close:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
+
+/* in from above, as the wall's three buttons come in */
+@keyframes tool-drop {
+  from {
+    opacity: 0;
+    translate: 0 calc(-1 * (var(--pill-h) + 2rem));
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.color-hero__tool,
+.color-hero__close {
+  animation: tool-drop 0.55s cubic-bezier(0.3, 0.7, 0, 1) 0.1s backwards;
+}
+
+/* with nothing pinned the palette's button takes no place, as on the wall */
+body:not(.has-pins) .color-hero__tool--palette {
+  display: none;
+}
+
+/* the palette and the pipette on a page without a bar: the wall's buttons, in a row at the top
+   right, on the brand's line */
+.page-tools {
+  position: fixed;
+  /* over an open card: the pipette stays in reach while one is */
+  z-index: 220;
+  top: var(--pill-top);
+  right: calc(var(--space-s) - (100vw - 100%));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.page-tools > * {
+  pointer-events: auto;
+}
+
+/* a page that brings its own close keeps it at the right end: the tools stand left of it */
+body.has-page-tools:has(.color-hero__close) .page-tools {
+  right: calc(var(--space-s) - (100vw - 100%) + 2.4rem + 0.5rem);
+}
+
+/* the dock ends left of this row, not of the wall's help and close */
+body.has-page-tools .dock-clip {
+  --dock-right: calc(var(--space-s) + 3 * var(--pill-h) + 1.5rem);
+}
+
+/* a picture dragged onto the window: the frame says it can be let go */
+.drop-veil {
+  position: fixed;
+  inset: 0.6rem;
+  z-index: 200;
+  display: none;
+  place-items: center;
+  border: 2px dashed var(--paper);
+  outline: 1px solid var(--ink);
+  background: rgb(0 0 0 / 0.28);
+  pointer-events: none;
+}
+
+html.is-dropping .drop-veil {
+  display: grid;
+}
+
+.drop-veil span {
+  padding: 0.45rem 0.9rem;
+  color: var(--ink);
+  background: var(--paper);
+  font: 600 var(--text-base) / 1.2 var(--font);
+}
+
+/* a picture dragged in: the very card a work has (the lightbox), with the page dimmed
+   behind it and its own way in and out */
+.lightbox--import {
+  z-index: 210;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.lightbox--import.is-in {
+  opacity: 1;
+}
+
+/* inside the wall the card goes under the bar's tools (95): the pipette and the palette stay
+   in reach while it is open */
+.wall .lightbox--import {
+  z-index: 94;
+}
+
+.lightbox--import.is-out {
+  opacity: 0;
+}
+
+.lightbox--import .lightbox__figure {
+  transition: translate 0.96s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.lightbox--import.is-out .lightbox__figure {
+  translate: 0 -120vh;
+}
+
+/* the grown square keeps the pointer, so a color is reached from its swatch in either
+   shape of the card, and its name copies the hex instead of opening the color */
+.lightbox--import .lightbox__palette .art__square,
+.lightbox--import .lightbox__palette .art__name {
+  pointer-events: auto;
+}
+
+.lightbox--import .lightbox__palette .art__name {
+  cursor: copy;
+}
+
+/* the settings page: a frosted sheet over the space, opened by the bar's gear and closed
+   by its cross. A row is a name and a switch, or a name and a reading. */
+.settings {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+/* the frost on a layer of its own: on the sheet it would become the containing block of the
+   fixed cross and pull it off the bar's gear by the scrollbar's width */
+.settings::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+
+.settings[hidden] {
+  display: none;
+}
+
+.settings.is-open {
+  opacity: 1;
+}
+
+/* the one control it shares with the rest of the app: the black square with a white cross,
+   where the bar's gear sits on the wall */
+.settings__x {
+  position: fixed;
+  inset: var(--pill-top) var(--space-s) auto auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 2.4rem;
+  block-size: var(--pill-h);
+  padding: 0;
+  border: 0;
+  color: var(--paper);
+  background: var(--ink);
+  cursor: pointer;
+}
+
+.settings__x svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.settings__x:hover {
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.settings__x:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.settings__list {
+  inline-size: min(36rem, calc(100% - 2 * var(--space-s)));
+  margin: 0 auto;
+  padding: clamp(4rem, 16vh, 9rem) 0 var(--space-l);
+  list-style: none;
+}
+
+.settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  min-block-size: 3.6rem;
+  border-block-start: 1px solid rgb(0 0 0 / 0.14);
+  font-size: var(--text-base);
+}
+
+.settings__row[hidden] {
+  display: none;
+}
+
+.settings__row:last-child {
+  border-block-end: 1px solid rgb(0 0 0 / 0.14);
+}
+
+.settings__row--stack {
+  display: block;
+  padding-block: var(--space-xs);
+}
+
+.settings__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.settings__line .settings__name {
+  margin-inline-end: auto;
+}
+
+.settings__name {
+  font-weight: var(--weight-body);
+}
+
+/* a reading: the dot says whether it is something the app has now */
+.settings__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: rgb(0 0 0 / 0.6);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings__value::before {
+  content: "";
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.settings__value.is-on::before {
+  background: currentColor;
+}
+
+/* a switch: a pill with the knob at its left when off, at its right when on */
+.settings__switch {
+  position: relative;
+  flex: none;
+  inline-size: 3rem;
+  block-size: 1.6rem;
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.settings__switch::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 0.3rem;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  background: currentColor;
+  translate: 0 -50%;
+  transition: translate 0.24s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+.settings__switch[aria-checked="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.settings__switch[aria-checked="true"]::before {
+  translate: 1.4rem -50%;
+}
+
+.settings__switch:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* the cache: its size now, the button that clears it, and where it lives */
+.settings__do {
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  color: var(--paper);
+  background: var(--ink);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  cursor: pointer;
+}
+
+.settings__do:hover,
+.settings__do:focus-visible {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.settings__do[disabled] {
+  cursor: progress;
+  opacity: 0.5;
+}
+
+.settings__where {
+  display: block;
+  max-inline-size: 100%;
+  margin-block-start: 0.5rem;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  color: rgb(0 0 0 / 0.55);
+  background: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.settings__where:hover,
+.settings__where:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* the foil, picked from a menu of every kind a card can wear */
+.settings__pick {
+  position: relative;
+}
+
+.settings__select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--paper);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-label);
+  cursor: pointer;
+}
+
+.settings__select svg {
+  inline-size: 0.8em;
+  block-size: 0.8em;
+}
+
+.settings__select:hover,
+.settings__select:focus-visible,
+.settings__select[aria-expanded="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.settings__menu {
+  position: absolute;
+  inset: calc(100% + 0.35rem) 0 auto auto;
+  z-index: 2;
+  display: grid;
+  min-inline-size: 9rem;
+  padding: 0.3rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 0.6rem 0.6rem 0 rgb(0 0 0 / 0.12);
+}
+
+.settings__menu[hidden] {
+  display: none;
+}
+
+.settings__menu button {
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.settings__menu button:hover,
+.settings__menu button:focus-visible,
+.settings__menu button[aria-checked="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* the sample: a real card, small, to try the foil on */
+.settings__sample {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin-block-start: var(--space-s);
+}
+
+.settings__sample .swatchcard {
+  --anim-appear-duration: 0ms;
+  flex: none;
+  inline-size: 10rem;
+  font-size: 2.05rem;
+}
+
+.settings__hint {
+  max-inline-size: 16rem;
+  margin: 0;
+  color: rgb(0 0 0 / 0.55);
+  font-size: var(--text-xs);
+}
+
+/* the description, moved in under the version: the count, the license and the three ways in */
+.settings__about {
+  padding: var(--space-s) 0 var(--space-xs);
+  border-block: 1px solid rgb(0 0 0 / 0.14);
+  font-size: var(--text-xs);
+}
+
+.settings__about p {
+  margin: 0;
+}
+
+.settings__about p + p {
+  margin-block-start: var(--space-2xs);
+}
+
+.settings__about-title {
+  font-size: var(--text-base);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+}
+
+.settings__about-src a {
+  color: var(--ink);
+  font-weight: var(--weight-label);
+  text-decoration: none;
+}
+
+.settings__about-src a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings,
+  .settings__switch,
+  .settings__switch::before {
+    transition: none;
+  }
+}
+/* the pipette turned off in the settings: its button goes, on every screen */
+html.is-pipette-off [data-eyedrop] {
+  display: none;
+}
+/* the palette turned off in the settings: its button and the pinned colours go, everywhere */
+body.is-palette-off :is([data-dock-toggle], .dock-clip) {
+  display: none;
+}
+/* the database row: the folder and its buttons on one line under the reading */
+.settings__where-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-block-start: 0.5rem;
+}
+
+.settings__where-line .settings__where {
+  flex: 1;
+  min-inline-size: 0;
+  margin-block-start: 0;
+}
+
+.settings__do--quiet {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.settings__do--quiet:hover,
+.settings__do--quiet:focus-visible {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.settings__note {
+  margin: 0.4rem 0 0;
+  color: rgb(0 0 0 / 0.55);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings__note:empty {
+  display: none;
+}
+/* the wheel's harmonies: six cards a row, one row a chapter, each step named as the color nearest to it */
+/* the rows are the slide's own children, so their grids take its columns as the neighbors do */
+.harmonies {
+  display: contents;
+}
+
+/* the slide spans its own children across all columns; those of the contents wrapper are not its own */
+.color-page--detail .slide > .harmonies > * {
+  grid-column: 1 / -1;
+}
+
+.harmonies .neighbors--harmony {
+  margin-bottom: var(--space-l);
+}
+
+.swatchcard__approx {
+  font-style: normal;
+  opacity: 0.55;
+  margin-right: 0.25em;
+}
+/* the wheel a harmony takes from, set after the name like an exponent: raised to the cap height, smaller */
+.harmony-mark {
+  display: inline-block;
+  font-size: inherit;
+  vertical-align: baseline;
+  line-height: 0;
+  margin-left: 0.08em;
+  position: relative;
+  /* the icon's top (0.42em) lands on the ascender line (0.735em above the baseline) */
+  top: -0.315em;
+}
+
+.harmony-icon {
+  display: block;
+  width: 0.42em;
+  height: 0.42em;
+}
+
+/* one wheel for every harmony: the gray band, the dots on its middle, the thin lines */
+.harmony-icon__ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.13;
+  stroke-width: 2.55;
+}
+
+.harmony-icon__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.43;
+  stroke-linecap: butt;
+}
+
+.harmony-icon__node {
+  fill: currentColor;
+}
+
