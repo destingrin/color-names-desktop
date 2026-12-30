@@ -1,12 +1,12 @@
-<img align="left" height="119" width="119" src="icon.svg" alt="Иконка Color Names Desktop" />
+<p align="center">
+  <img src="icon.svg" width="119" height="119" alt="Иконка Color Names Desktop" />
+</p>
 
-# Color Names Desktop
+<h1 align="center">Color Names Desktop</h1>
 
-[English](README.md) | **Русский**
+<p align="center"><a href="README.md">English</a> | <strong>Русский</strong></p>
 
 Офлайновая версия [Color Names](https://names.color.pizza/): летай сквозь облако из карточек отобранных вручную для каталога именнованных цветов — с отдельной страницей для каждого цвета, галереей пиксель-арта, пипеткой, палитрой и полной базой данных на диске. Нативное приложение, без браузера.
-
-<br clear="left" />
 
 ## Откуда взят проект
 

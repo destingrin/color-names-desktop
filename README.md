@@ -1,12 +1,12 @@
-<img align="left" height="119" width="119" src="icon.svg" alt="Color Names Desktop icon" />
+<p align="center">
+  <img src="icon.svg" width="119" height="119" alt="Color Names Desktop icon" />
+</p>
 
-# Color Names Desktop
+<h1 align="center">Color Names Desktop</h1>
 
-**English** | [Русский](README.ru.md)
+<p align="center"><strong>English</strong> | <a href="README.ru.md">Русский</a></p>
 
 The offline desktop version of [Color Names](https://names.color.pizza/): fly through a cloud of its hand-picked color catalog, with a page for every color, pixel art gallery, color picker and the full database on disk - in a native app, without a browser.
-
-<br clear="left" />
 
 ## The project it comes from
 
