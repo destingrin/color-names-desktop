@@ -6,7 +6,7 @@
 
 <p align="center"><strong>English</strong> | <a href="README.ru.md">Русский</a></p>
 
-It's an offline desktop version of [Color Names](https://github.com/meodai/color-names) project: fly through a 3D cloud of manually named color swatches with search by name, hex or color-picker. Every color has a page with description, neighbors, harmonies, definitions, references and pixel art icon.
+The offline desktop version of [Color Names](https://github.com/meodai/color-names): fly through a cloud of its hand-picked color catalog, with a page for every color, pixel art gallery, color picker and the full database on disk - in a native app, without a browser.
 
 ## The project it comes from
 
@@ -67,7 +67,7 @@ You need Node.js, the Rust toolchain and the Tauri prerequisites for Windows (We
 ```bash
 npm install
 npm run desktop:dev    # development window with hot reload
-npm run desktop:build  # portable exe in src-tauri/target/release and NSIS installer in bundle/nsis
+npm run desktop:build  # portable exe: src-tauri/target/release/Color-Names-Desktop.exe
 ```
 
 The 2,231 color-page shards are stored packed in `color-data.pack.gz` and unpacked automatically before `npm run dev` / build.

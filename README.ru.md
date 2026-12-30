@@ -58,7 +58,7 @@
 
 ## Установка
 
-Скачай `Color Names Desktop.exe` из [Releases](../../releases) и запусти — установка не нужна. Это один портативный исполняемый файл (около 51 МБ), всё встроено: он запускается из любой папки и не требует файлов рядом, нужна только среда WebView2, уже встроенная в Windows 10/11.
+Скачай `Color-Names-Desktop.exe` из [Releases](../../releases) и запусти — установка не нужна. Это один портативный исполняемый файл (около 51 МБ), всё встроено: он запускается из любой папки и не требует файлов рядом, нужна только среда WebView2, уже встроенная в Windows 10/11.
 
 ## Сборка из исходников
 
@@ -67,7 +67,7 @@
 ```bash
 npm install
 npm run desktop:dev    # окно разработки с горячей перезагрузкой
-npm run desktop:build  # портативный exe в src-tauri/target/release и установщик NSIS в bundle/nsis
+npm run desktop:build  # портативный exe: src-tauri/target/release/Color-Names-Desktop.exe
 ```
 
 2231 шард страниц цветов лежат упакованными в `color-data.pack.gz` и распаковываются автоматически перед `npm run dev` / сборкой.

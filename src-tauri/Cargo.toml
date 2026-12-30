@@ -1,6 +1,6 @@
 [package]
 name = "color-names-desktop"
-version = "1.11.92"
+version = "1.11.93"
 description = "Color Names Desktop, offline"
 authors = ["meodai"]
 edition = "2021"

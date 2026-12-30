@@ -1,7 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Color Names Desktop",
-  "version": "1.11.92",
+  "version": "1.11.93",
+  "mainBinaryName": "Color-Names-Desktop",
   "identifier": "pizza.color.names",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -16,9 +17,7 @@
     }
   },
   "bundle": {
-    "active": true,
-    "targets": ["nsis"],
-    
+    "active": false,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -32,7 +31,9 @@
     "shortDescription": "32,004 colors, named by people",
     "longDescription": "The offline copy of names.color.pizza: a wall of every named color, and a page for each one.",
     "windows": {
-      "webviewInstallMode": { "type": "embedBootstrapper" }
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      }
     }
   }
 }
