@@ -1,6 +1,7 @@
-// Online mode: off unless turned on. It is kept in localStorage, so the settings' Always
-// online stays on from launch to launch, and off means off. While it is on, a color's page
-// fills in what the offline copy lacks from the live site.
+// Online mode: off unless turned on. The window keeps it in sessionStorage, so a page reload or
+// a color's page of its own does not drop it; across launches it stays only with Always online
+// or Keep preferences (localStorage). While it is on, a color's page fills in what the offline
+// copy lacks from the live site.
 import { toast } from "./copy.js";
 import { keepOn } from "./keep.js";
 
@@ -11,8 +12,9 @@ let always = false;
 let on = false;
 try {
   always = localStorage.getItem(ALWAYS) === "1";
-  // the mode kept across launches only while Keep preferences asks for it
-  on = always || (keepOn() && localStorage.getItem(KEY) === "1");
+  // the window's own session keeps the mode across reloads and full-page moves; across
+  // launches it stays only while Keep preferences asks for it
+  on = always || sessionStorage.getItem(KEY) === "1" || (keepOn() && localStorage.getItem(KEY) === "1");
 } catch {}
 const listeners = new Set();
 
@@ -149,6 +151,13 @@ function wireMediaGate() {
   });
 }
 
+// the window's own session: what a reload of a color's page or a page of its own reads back
+function rememberSession() {
+  try {
+    sessionStorage.setItem(KEY, on ? "1" : "0");
+  } catch {}
+}
+
 // the mode itself: the globe turns it over while Always online is off
 export function setOnline(next) {
   // Always online holds it on; only the setting can let it go
@@ -158,6 +167,7 @@ export function setOnline(next) {
   try {
     localStorage.setItem(KEY, on ? "1" : "0");
   } catch {}
+  rememberSession();
   tellRust();
   for (const fn of listeners) fn(on, always);
 }
@@ -168,6 +178,7 @@ export function rememberOnline() {
   try {
     localStorage.setItem(KEY, on ? "1" : "0");
   } catch {}
+  rememberSession();
 }
 
 // the setting: on turns the online mode on and takes its button away; off brings the button
@@ -184,6 +195,7 @@ export function setAlways(next) {
       localStorage.setItem(KEY, "1");
     } catch {}
   }
+  rememberSession();
   tellRust();
   for (const fn of listeners) fn(on, always);
 }
