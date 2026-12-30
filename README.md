@@ -70,6 +70,8 @@ npm run desktop:dev    # development window with hot reload
 npm run desktop:build  # portable exe in src-tauri/target/release and NSIS installer in bundle/nsis
 ```
 
+The 2,231 color-page shards are stored packed in `color-data.pack.gz` and unpacked automatically before `npm run dev` / build.
+
 ## License
 
 MIT - see [LICENSE](LICENSE). The color names, the original website and this desktop app are all under it; please keep the original copyright notice when reusing the list.
