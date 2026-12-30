@@ -58,7 +58,7 @@ Drop an image into the app and it is broken down into its primary colors, each s
 
 ## Install
 
-Download `Color Names Desktop.exe` from [Releases](../../releases) and run it — no installation needed. It is a single portable executable (about 51 MB) with everything built in: it runs from any folder and needs no files beside it, only the WebView2 runtime that Windows 10/11 already has.
+Download `Color-Names-Desktop.exe` from [Releases](../../releases) and run it — no installation needed. It is a single portable executable (about 51 MB) with everything built in: it runs from any folder and needs no files beside it, only the WebView2 runtime that Windows 10/11 already has.
 
 ## Build from source
 
